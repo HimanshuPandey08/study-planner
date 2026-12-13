@@ -16,10 +16,10 @@ export function TaskFilters({ filters, subjects, onChange, onReset }) {
     filters.priority !== "ALL";
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white border border-[#E9ECF3] rounded-2xl p-3.5 shadow-[0_1px_2px_rgba(32,37,56,0.03)]">
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-3.5 shadow-[var(--card-shadow)]">
       {/* Status segmented tabs */}
       <div
-        className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F7F8FC] border border-[#E9ECF3]"
+        className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)]"
         role="tablist"
         aria-label="Filter tasks by status"
       >
@@ -34,8 +34,8 @@ export function TaskFilters({ filters, subjects, onChange, onReset }) {
               onClick={() => onChange({ ...filters, status: tab.value })}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 active
-                  ? "bg-white text-[#202538] shadow-2xs border border-[#E9ECF3]"
-                  : "text-[#788197] hover:text-[#202538]"
+                  ? "bg-[var(--surface)] text-[var(--text-primary)] shadow-2xs border border-[var(--border-subtle)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {tab.label}
@@ -50,7 +50,7 @@ export function TaskFilters({ filters, subjects, onChange, onReset }) {
           aria-label="Filter by subject"
           value={filters.subjectId}
           onChange={(e) => onChange({ ...filters, subjectId: e.target.value })}
-          className="h-9 rounded-xl border border-[#E9ECF3] bg-white px-3 text-xs font-medium text-[#202538] focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30"
+          className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35"
         >
           <option value="ALL">All Subjects</option>
           {subjects.map((subject) => (
@@ -64,7 +64,7 @@ export function TaskFilters({ filters, subjects, onChange, onReset }) {
           aria-label="Filter by priority"
           value={filters.priority}
           onChange={(e) => onChange({ ...filters, priority: e.target.value })}
-          className="h-9 rounded-xl border border-[#E9ECF3] bg-white px-3 text-xs font-medium text-[#202538] focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30"
+          className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35"
         >
           <option value="ALL">All Priorities</option>
           <option value={PRIORITIES.HIGH}>High Priority</option>
@@ -76,7 +76,7 @@ export function TaskFilters({ filters, subjects, onChange, onReset }) {
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[#788197] hover:text-[#202538] hover:bg-[#F7F8FC] border border-[#E9ECF3] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset

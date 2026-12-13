@@ -10,19 +10,19 @@ export function Button({
   ...props
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium transition-colors rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7DF3]/50 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
+    "inline-flex items-center justify-center gap-2 font-medium transition-colors rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/50 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
 
   const variants = {
     primary:
-      "bg-[#4F7DF3] text-white hover:bg-[#3E6AE1] shadow-xs",
+      "bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] shadow-xs",
     secondary:
-      "bg-white text-[#202538] border border-[#E9ECF3] hover:bg-[#F7F8FC] hover:border-[#D5DBE9]",
+      "bg-[var(--surface)] dark:bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-secondary)] dark:hover:bg-[var(--surface-track)] hover:border-[var(--border-hover)]",
     ghost:
-      "bg-transparent text-[#788197] hover:text-[#202538] hover:bg-[#F1F4FA]",
+      "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]",
     danger:
-      "bg-[#E5486D] text-white hover:bg-[#D1365B] shadow-xs",
+      "bg-[#E5486D] dark:bg-[#DF5276] text-white hover:bg-[#D1365B] shadow-xs",
     subtleDanger:
-      "bg-[#EC78A8]/12 text-[#C84B7F] hover:bg-[#EC78A8]/20 border border-[#EC78A8]/25",
+      "bg-[var(--accent-pink)]/12 text-[var(--accent-pink-text)] hover:bg-[var(--accent-pink)]/20 border border-[var(--accent-pink)]/25",
   };
 
   const sizes = {

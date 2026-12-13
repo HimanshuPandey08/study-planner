@@ -17,9 +17,9 @@ export function OverviewCards() {
           ? "No sessions scheduled today"
           : "Scheduled for today",
       icon: ListTodo,
-      accentBg: "bg-[#4F7DF3]/12",
-      accentText: "text-[#4F7DF3]",
-      borderAccent: "border-t-[#4F7DF3]",
+      accentBg: "bg-[var(--accent-blue)]/12",
+      accentText: "text-[var(--accent-blue)]",
+      borderAccent: "border-t-[var(--accent-blue)]",
     },
     {
       label: "Completed Tasks",
@@ -29,9 +29,9 @@ export function OverviewCards() {
           ? "Finished from today's plan"
           : "Check off tasks as you finish",
       icon: CheckCircle2,
-      accentBg: "bg-[#34B67A]/12",
-      accentText: "text-[#34B67A]",
-      borderAccent: "border-t-[#34B67A]",
+      accentBg: "bg-[var(--accent-green)]/12",
+      accentText: "text-[var(--accent-green)]",
+      borderAccent: "border-t-[var(--accent-green)]",
     },
     {
       label: "Remaining Tasks",
@@ -41,9 +41,9 @@ export function OverviewCards() {
           ? "All today's tasks complete"
           : "Pending on today's schedule",
       icon: Clock,
-      accentBg: "bg-[#F5A623]/12",
-      accentText: "text-[#F5A623]",
-      borderAccent: "border-t-[#F5A623]",
+      accentBg: "bg-[var(--accent-orange)]/12",
+      accentText: "text-[var(--accent-orange)]",
+      borderAccent: "border-t-[var(--accent-orange)]",
     },
     {
       label: "Daily Completion",
@@ -53,9 +53,9 @@ export function OverviewCards() {
           ? `${completedTodayScheduled} of ${totalToday} scheduled done`
           : "Add a task to track rate",
       icon: TrendingUp,
-      accentBg: "bg-[#6366F1]/12",
-      accentText: "text-[#6366F1]",
-      borderAccent: "border-t-[#6366F1]",
+      accentBg: "bg-[var(--accent-indigo)]/12",
+      accentText: "text-[var(--accent-indigo)]",
+      borderAccent: "border-t-[var(--accent-indigo)]",
     },
   ];
 
@@ -67,14 +67,14 @@ export function OverviewCards() {
           return (
             <div
               key={card.label}
-              className={`bg-white border border-[#E9ECF3] border-t-2 ${card.borderAccent} rounded-2xl p-4 sm:p-5 shadow-[0_1px_3px_rgba(32,37,56,0.04)]`}
+              className={`bg-[var(--surface)] border border-[var(--border-subtle)] border-t-2 ${card.borderAccent} rounded-2xl p-4 sm:p-5 shadow-[var(--card-shadow)]`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-medium text-[#788197]">
+                  <p className="text-xs font-medium text-[var(--text-secondary)]">
                     {card.label}
                   </p>
-                  <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#202538] tracking-tight">
+                  <p className="mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
                     {card.value}
                   </p>
                 </div>
@@ -84,7 +84,9 @@ export function OverviewCards() {
                   <Icon className="h-5 w-5" />
                 </div>
               </div>
-              <p className="mt-2.5 text-xs text-[#788197]">{card.description}</p>
+              <p className="mt-2.5 text-xs text-[var(--text-secondary)]">
+                {card.description}
+              </p>
             </div>
           );
         })}

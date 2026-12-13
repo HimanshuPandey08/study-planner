@@ -33,33 +33,31 @@ export function WeekView({
             key={dateKey}
             className={`rounded-2xl border p-3 flex flex-col justify-between min-h-[200px] transition-colors ${
               isSelected
-                ? "bg-white border-[#4F7DF3] ring-1 ring-[#4F7DF3]/25 shadow-xs"
-                : "bg-white border-[#E9ECF3] shadow-[0_1px_2px_rgba(32,37,56,0.03)]"
+                ? "bg-[var(--surface)] border-[var(--accent-blue)] ring-1 ring-[var(--accent-blue)]/25 shadow-xs"
+                : "bg-[var(--surface)] border-[var(--border-subtle)] shadow-[var(--card-shadow)]"
             }`}
           >
             <div>
               {/* Day Column Header */}
-              <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#F1F4FA]">
+              <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--border-divider)]">
                 <button
                   type="button"
                   onClick={() => onSelectDate(dateKey)}
                   className="text-left cursor-pointer group"
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#788197]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     {formatShortWeekday(dateKey)}
                   </p>
                   <p
                     className={`text-sm font-bold mt-0.5 ${
                       isToday
-                        ? "text-[#4F7DF3]"
-                        : isSelected
-                        ? "text-[#202538]"
-                        : "text-[#202538] group-hover:text-[#4F7DF3]"
+                        ? "text-[var(--accent-blue)]"
+                        : "text-[var(--text-primary)] group-hover:text-[var(--accent-blue)]"
                     }`}
                   >
                     {formatShortDate(dateKey)}
                     {isToday && (
-                      <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#4F7DF3]/10 text-[#4F7DF3]">
+                      <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--accent-blue)]/12 text-[var(--accent-blue)]">
                         Today
                       </span>
                     )}
@@ -70,7 +68,7 @@ export function WeekView({
                   type="button"
                   onClick={() => onAddTaskForDate(dateKey)}
                   aria-label={`Add task on ${dateKey}`}
-                  className="p-1 rounded-lg text-[#788197] hover:text-[#4F7DF3] hover:bg-[#4F7DF3]/10 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/12 transition-colors cursor-pointer"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -78,7 +76,7 @@ export function WeekView({
 
               {/* Tasks inside day column */}
               {dayTasks.length === 0 ? (
-                <p className="text-xs text-[#A0A7B5] py-4 text-center">
+                <p className="text-xs text-[var(--text-muted)] py-4 text-center">
                   No tasks
                 </p>
               ) : (
@@ -93,8 +91,8 @@ export function WeekView({
                         onClick={() => onSelectDate(dateKey)}
                         className={`rounded-xl border p-2 transition-colors cursor-pointer ${
                           done
-                            ? "bg-[#F7F8FC] border-[#E9ECF3]"
-                            : "bg-white border-[#E9ECF3] hover:border-[#4F7DF3]/40"
+                            ? "bg-[var(--surface-secondary)]/70 border-[var(--border-subtle)]"
+                            : "bg-[var(--surface)] dark:bg-[var(--surface-secondary)] border-[var(--border-subtle)] hover:border-[var(--accent-blue)]/45"
                         }`}
                       >
                         <div className="flex items-start gap-2">
@@ -109,8 +107,8 @@ export function WeekView({
                             }}
                             className={`mt-0.5 h-4 w-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
                               done
-                                ? "bg-[#34B67A] border-[#34B67A] text-white"
-                                : "bg-white border-[#CFD6E6] hover:border-[#4F7DF3]"
+                                ? "bg-[var(--accent-green)] border-[var(--accent-green)] text-white"
+                                : "bg-[var(--surface)] border-[var(--border-checkbox)] hover:border-[var(--accent-blue)]"
                             }`}
                           >
                             {done && <Check className="h-3 w-3 stroke-[2.5]" />}
@@ -118,15 +116,15 @@ export function WeekView({
                           <p
                             className={`text-xs font-medium leading-snug break-words ${
                               done
-                                ? "line-through text-[#A0A7B5]"
-                                : "text-[#202538]"
+                                ? "line-through text-[var(--text-muted)]"
+                                : "text-[var(--text-primary)]"
                             }`}
                           >
                             {task.title}
                           </p>
                         </div>
 
-                        <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] text-[#788197]">
+                        <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] text-[var(--text-secondary)]">
                           {subj && (
                             <span className="inline-flex items-center gap-1 truncate">
                               <span
@@ -149,7 +147,7 @@ export function WeekView({
             </div>
 
             {dayTasks.length > 0 && (
-              <div className="pt-2 mt-2 border-t border-[#F1F4FA] text-[10px] text-[#788197] flex justify-between">
+              <div className="pt-2 mt-2 border-t border-[var(--border-divider)] text-[10px] text-[var(--text-secondary)] flex justify-between">
                 <span>{dayTasks.length} total</span>
                 <span>
                   {

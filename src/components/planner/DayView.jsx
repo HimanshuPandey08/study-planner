@@ -28,22 +28,22 @@ export function DayView({
   );
 
   return (
-    <div className="bg-white border border-[#E9ECF3] rounded-2xl p-5 shadow-[0_1px_3px_rgba(32,37,56,0.04)] space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E9ECF3]">
+    <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-5 shadow-[var(--card-shadow)] space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-[#202538]">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
               {formatDisplayDate(selectedDate, dateFormat, {
                 includeWeekday: true,
               })}
             </h3>
             {selectedDate === todayKey && (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#4F7DF3]/10 text-[#4F7DF3]">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-blue)]/12 text-[var(--accent-blue)]">
                 Today
               </span>
             )}
           </div>
-          <p className="text-xs text-[#788197] mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             {tasks.length} task{tasks.length === 1 ? "" : "s"} • {completedCount}{" "}
             completed • {formatDuration(totalMinutes)} planned
           </p>

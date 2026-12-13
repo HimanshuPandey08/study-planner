@@ -10,6 +10,9 @@ import { Button } from "@/components/common/Button";
 
 const DURATION_PRESETS = [25, 45, 60, 90];
 
+const FIELD_BASE_CLASS =
+  "w-full rounded-xl border px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35";
+
 function TaskForm({
   editingTask,
   defaultDate,
@@ -78,9 +81,9 @@ function TaskForm({
       <div>
         <label
           htmlFor="task-title"
-          className="block text-xs font-semibold text-[#202538] mb-1.5"
+          className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
         >
-          Task title <span className="text-[#EC78A8]">*</span>
+          Task title <span className="text-[var(--accent-pink)]">*</span>
         </label>
         <input
           id="task-title"
@@ -91,13 +94,17 @@ function TaskForm({
             if (errors.title) setErrors((prev) => ({ ...prev, title: null }));
           }}
           placeholder="e.g., Review graph traversal algorithms"
-          className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#202538] placeholder:text-[#A0A7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 ${
-            errors.title ? "border-[#E5486D]" : "border-[#E9ECF3]"
+          className={`${FIELD_BASE_CLASS} ${
+            errors.title
+              ? "border-[#E5486D] dark:border-[#F08AB7]"
+              : "border-[var(--border-subtle)]"
           }`}
           autoFocus
         />
         {errors.title && (
-          <p className="mt-1 text-xs text-[#E5486D]">{errors.title}</p>
+          <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
+            {errors.title}
+          </p>
         )}
       </div>
 
@@ -106,9 +113,9 @@ function TaskForm({
         <div>
           <label
             htmlFor="task-subject"
-            className="block text-xs font-semibold text-[#202538] mb-1.5"
+            className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
           >
-            Subject <span className="text-[#EC78A8]">*</span>
+            Subject <span className="text-[var(--accent-pink)]">*</span>
           </label>
           {subjects.length > 0 ? (
             <select
@@ -120,8 +127,10 @@ function TaskForm({
                   setErrors((prev) => ({ ...prev, subjectId: null }));
                 }
               }}
-              className={`w-full rounded-xl border px-3 py-2.5 text-sm text-[#202538] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 ${
-                errors.subjectId ? "border-[#E5486D]" : "border-[#E9ECF3]"
+              className={`${FIELD_BASE_CLASS} px-3 ${
+                errors.subjectId
+                  ? "border-[#E5486D] dark:border-[#F08AB7]"
+                  : "border-[var(--border-subtle)]"
               }`}
             >
               <option value="">Select a subject</option>
@@ -132,12 +141,12 @@ function TaskForm({
               ))}
             </select>
           ) : (
-            <div className="rounded-xl border border-dashed border-[#E9ECF3] bg-[#F7F8FC] px-3 py-2 text-xs text-[#788197]">
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-3 py-2 text-xs text-[var(--text-secondary)]">
               No subjects yet.{" "}
               <Link
                 href="/subjects"
                 onClick={onCancel}
-                className="font-semibold text-[#4F7DF3] hover:underline"
+                className="font-semibold text-[var(--accent-blue)] hover:underline"
               >
                 Create a subject first
               </Link>
@@ -145,16 +154,18 @@ function TaskForm({
             </div>
           )}
           {errors.subjectId && (
-            <p className="mt-1 text-xs text-[#E5486D]">{errors.subjectId}</p>
+            <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
+              {errors.subjectId}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="task-date"
-            className="block text-xs font-semibold text-[#202538] mb-1.5"
+            className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
           >
-            Scheduled date <span className="text-[#EC78A8]">*</span>
+            Scheduled date <span className="text-[var(--accent-pink)]">*</span>
           </label>
           <input
             id="task-date"
@@ -166,12 +177,14 @@ function TaskForm({
                 setErrors((prev) => ({ ...prev, scheduledDate: null }));
               }
             }}
-            className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#202538] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 ${
-              errors.scheduledDate ? "border-[#E5486D]" : "border-[#E9ECF3]"
+            className={`${FIELD_BASE_CLASS} ${
+              errors.scheduledDate
+                ? "border-[#E5486D] dark:border-[#F08AB7]"
+                : "border-[var(--border-subtle)]"
             }`}
           />
           {errors.scheduledDate && (
-            <p className="mt-1 text-xs text-[#E5486D]">
+            <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
               {errors.scheduledDate}
             </p>
           )}
@@ -183,9 +196,10 @@ function TaskForm({
         <div>
           <label
             htmlFor="task-duration"
-            className="block text-xs font-semibold text-[#202538] mb-1.5"
+            className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
           >
-            Estimated duration (mins) <span className="text-[#EC78A8]">*</span>
+            Estimated duration (mins){" "}
+            <span className="text-[var(--accent-pink)]">*</span>
           </label>
           <input
             id="task-duration"
@@ -199,8 +213,10 @@ function TaskForm({
                 setErrors((prev) => ({ ...prev, estimatedMinutes: null }));
               }
             }}
-            className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#202538] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 ${
-              errors.estimatedMinutes ? "border-[#E5486D]" : "border-[#E9ECF3]"
+            className={`${FIELD_BASE_CLASS} ${
+              errors.estimatedMinutes
+                ? "border-[#E5486D] dark:border-[#F08AB7]"
+                : "border-[var(--border-subtle)]"
             }`}
           />
           <div className="flex flex-wrap gap-1.5 mt-2">
@@ -216,8 +232,8 @@ function TaskForm({
                 }}
                 className={`px-2 py-0.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
                   Number(estimatedMinutes) === mins
-                    ? "bg-[#4F7DF3]/10 text-[#4F7DF3] border-[#4F7DF3]/30"
-                    : "bg-[#F7F8FC] text-[#788197] border-[#E9ECF3] hover:text-[#202538]"
+                    ? "bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/35"
+                    : "bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {mins}m
@@ -225,15 +241,15 @@ function TaskForm({
             ))}
           </div>
           {errors.estimatedMinutes && (
-            <p className="mt-1 text-xs text-[#E5486D]">
+            <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
               {errors.estimatedMinutes}
             </p>
           )}
         </div>
 
         <div>
-          <span className="block text-xs font-semibold text-[#202538] mb-1.5">
-            Priority <span className="text-[#EC78A8]">*</span>
+          <span className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">
+            Priority <span className="text-[var(--accent-pink)]">*</span>
           </span>
           <div
             className="grid grid-cols-3 gap-2"
@@ -252,8 +268,8 @@ function TaskForm({
                   onClick={() => setPriority(level)}
                   className={`h-10 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     selected
-                      ? "bg-[#4F7DF3]/10 border-[#4F7DF3] text-[#202538] ring-1 ring-[#4F7DF3]/30"
-                      : "bg-white border-[#E9ECF3] text-[#788197] hover:bg-[#F7F8FC]"
+                      ? "bg-[var(--accent-blue)]/12 border-[var(--accent-blue)] text-[var(--text-primary)] ring-1 ring-[var(--accent-blue)]/30"
+                      : "bg-[var(--surface)] dark:bg-[var(--surface-secondary)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--surface-secondary)] dark:hover:bg-[var(--surface-track)]"
                   }`}
                 >
                   <span
@@ -267,7 +283,9 @@ function TaskForm({
             })}
           </div>
           {errors.priority && (
-            <p className="mt-1 text-xs text-[#E5486D]">{errors.priority}</p>
+            <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
+              {errors.priority}
+            </p>
           )}
         </div>
       </div>
@@ -277,7 +295,7 @@ function TaskForm({
         <div>
           <label
             htmlFor="task-actual-duration"
-            className="block text-xs font-semibold text-[#202538] mb-1.5"
+            className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
           >
             Actual study duration (mins, optional)
           </label>
@@ -294,12 +312,14 @@ function TaskForm({
               }
             }}
             placeholder="Leave blank to use estimated duration"
-            className={`w-full rounded-xl border px-3.5 py-2 text-sm text-[#202538] placeholder:text-[#A0A7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 ${
-              errors.actualMinutes ? "border-[#E5486D]" : "border-[#E9ECF3]"
+            className={`${FIELD_BASE_CLASS} py-2 ${
+              errors.actualMinutes
+                ? "border-[#E5486D] dark:border-[#F08AB7]"
+                : "border-[var(--border-subtle)]"
             }`}
           />
           {errors.actualMinutes && (
-            <p className="mt-1 text-xs text-[#E5486D]">
+            <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
               {errors.actualMinutes}
             </p>
           )}
@@ -310,9 +330,12 @@ function TaskForm({
       <div>
         <label
           htmlFor="task-description"
-          className="block text-xs font-semibold text-[#202538] mb-1.5"
+          className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
         >
-          Description <span className="text-[#A0A7B5] font-normal">(optional)</span>
+          Description{" "}
+          <span className="text-[var(--text-muted)] font-normal">
+            (optional)
+          </span>
         </label>
         <textarea
           id="task-description"
@@ -320,7 +343,7 @@ function TaskForm({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="What specific topics or exercises will you cover?"
-          className="w-full rounded-xl border border-[#E9ECF3] px-3.5 py-2 text-sm text-[#202538] placeholder:text-[#A0A7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 resize-y"
+          className={`${FIELD_BASE_CLASS} py-2 border-[var(--border-subtle)] resize-y`}
         />
       </div>
 
@@ -328,9 +351,12 @@ function TaskForm({
       <div>
         <label
           htmlFor="task-notes"
-          className="block text-xs font-semibold text-[#202538] mb-1.5"
+          className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
         >
-          Study notes <span className="text-[#A0A7B5] font-normal">(optional)</span>
+          Study notes{" "}
+          <span className="text-[var(--text-muted)] font-normal">
+            (optional)
+          </span>
         </label>
         <textarea
           id="task-notes"
@@ -338,12 +364,12 @@ function TaskForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Key takeaways, page references, or reminders..."
-          className="w-full rounded-xl border border-[#E9ECF3] px-3.5 py-2 text-sm text-[#202538] placeholder:text-[#A0A7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 resize-y"
+          className={`${FIELD_BASE_CLASS} py-2 border-[var(--border-subtle)] resize-y`}
         />
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E9ECF3]">
+      <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
         <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>

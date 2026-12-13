@@ -43,7 +43,7 @@ export function CalendarHeader({
   ];
 
   return (
-    <div className="bg-white border border-[#E9ECF3] rounded-2xl p-4 shadow-[0_1px_2px_rgba(32,37,56,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-4 shadow-[var(--card-shadow)] flex flex-col md:flex-row md:items-center justify-between gap-3">
       {/* Left: Navigation & Period Label */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="inline-flex items-center gap-1">
@@ -51,7 +51,7 @@ export function CalendarHeader({
             type="button"
             onClick={onPrev}
             aria-label={`Previous ${view}`}
-            className="h-9 w-9 rounded-xl border border-[#E9ECF3] bg-white hover:bg-[#F7F8FC] text-[#202538] flex items-center justify-center transition-colors cursor-pointer"
+            className="h-9 w-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] hover:bg-[var(--surface-secondary)] dark:hover:bg-[var(--surface-track)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -59,7 +59,7 @@ export function CalendarHeader({
             type="button"
             onClick={onToday}
             disabled={selectedDate === todayKey}
-            className="h-9 px-3 rounded-xl border border-[#E9ECF3] bg-white hover:bg-[#F7F8FC] text-xs font-semibold text-[#202538] disabled:opacity-50 transition-colors cursor-pointer"
+            className="h-9 px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] hover:bg-[var(--surface-secondary)] dark:hover:bg-[var(--surface-track)] text-xs font-semibold text-[var(--text-primary)] disabled:opacity-50 transition-colors cursor-pointer"
           >
             Today
           </button>
@@ -67,13 +67,13 @@ export function CalendarHeader({
             type="button"
             onClick={onNext}
             aria-label={`Next ${view}`}
-            className="h-9 w-9 rounded-xl border border-[#E9ECF3] bg-white hover:bg-[#F7F8FC] text-[#202538] flex items-center justify-center transition-colors cursor-pointer"
+            className="h-9 w-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] hover:bg-[var(--surface-secondary)] dark:hover:bg-[var(--surface-track)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
 
-        <h2 className="text-base sm:text-lg font-bold text-[#202538] tracking-tight ml-1">
+        <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight ml-1">
           {periodLabel}
         </h2>
       </div>
@@ -81,7 +81,7 @@ export function CalendarHeader({
       {/* Right: View Switcher + Add Task */}
       <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5">
         <div
-          className="inline-flex items-center p-1 rounded-xl bg-[#F7F8FC] border border-[#E9ECF3]"
+          className="inline-flex items-center p-1 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)]"
           role="tablist"
           aria-label="Calendar view mode"
         >
@@ -96,8 +96,8 @@ export function CalendarHeader({
                 onClick={() => onViewChange(item.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-white text-[#4F7DF3] shadow-2xs border border-[#E9ECF3]"
-                    : "text-[#788197] hover:text-[#202538]"
+                    ? "bg-[var(--surface)] text-[var(--accent-blue)] shadow-2xs border border-[var(--border-subtle)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}

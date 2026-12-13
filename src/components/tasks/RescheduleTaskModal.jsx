@@ -30,21 +30,23 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="rounded-xl bg-[#F7F8FC] border border-[#E9ECF3] p-3">
-        <p className="text-xs text-[#788197]">Task to reschedule</p>
-        <p className="text-sm font-semibold text-[#202538] mt-0.5">
+      <div className="rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)] p-3">
+        <p className="text-xs text-[var(--text-secondary)]">
+          Task to reschedule
+        </p>
+        <p className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
           {task.title}
         </p>
-        <p className="text-xs text-[#788197] mt-1">
+        <p className="text-xs text-[var(--text-secondary)] mt-1">
           Currently scheduled:{" "}
-          <span className="font-medium text-[#202538]">
+          <span className="font-medium text-[var(--text-primary)]">
             {formatDisplayDate(task.scheduledDate, dateFormat)}
           </span>
         </p>
       </div>
 
       <div>
-        <span className="block text-xs font-semibold text-[#202538] mb-2">
+        <span className="block text-xs font-semibold text-[var(--text-primary)] mb-2">
           Quick options
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -58,8 +60,8 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
               }}
               className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                 targetDate === preset.date
-                  ? "bg-[#4F7DF3]/10 text-[#4F7DF3] border-[#4F7DF3]/40"
-                  : "bg-white text-[#788197] border-[#E9ECF3] hover:bg-[#F7F8FC] hover:text-[#202538]"
+                  ? "bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/40"
+                  : "bg-[var(--surface)] dark:bg-[var(--surface-secondary)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {preset.label}
@@ -71,7 +73,7 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
       <div>
         <label
           htmlFor="reschedule-date"
-          className="block text-xs font-semibold text-[#202538] mb-1.5"
+          className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
         >
           New scheduled date
         </label>
@@ -83,9 +85,13 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
             setTargetDate(e.target.value);
             setError("");
           }}
-          className="w-full rounded-xl border border-[#E9ECF3] px-3.5 py-2.5 text-sm text-[#202538] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30"
+          className="w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35"
         />
-        {error && <p className="mt-1 text-xs text-[#E5486D]">{error}</p>}
+        {error && (
+          <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
+            {error}
+          </p>
+        )}
       </div>
 
       <div className="flex items-center justify-end gap-2.5 pt-2">

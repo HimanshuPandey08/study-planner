@@ -26,8 +26,8 @@ export function DailyProgress() {
           <Badge
             className={
               goalMet
-                ? "bg-[#34B67A]/12 text-[#238D5C] border-[#34B67A]/25"
-                : "bg-[#4F7DF3]/10 text-[#4F7DF3] border-[#4F7DF3]/25"
+                ? "bg-[var(--accent-green)]/12 text-[var(--accent-green-text)] border-[var(--accent-green)]/25"
+                : "bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/25"
             }
           >
             {goalMet ? (
@@ -48,26 +48,26 @@ export function DailyProgress() {
       <div className="space-y-3">
         <div className="flex items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-[#202538]">
+            <span className="text-2xl font-bold text-[var(--text-primary)]">
               {completedToday}
             </span>
-            <span className="text-sm text-[#788197]">
+            <span className="text-sm text-[var(--text-secondary)]">
               / {dailyTarget} tasks completed today
             </span>
           </div>
-          <span className="text-sm font-semibold text-[#202538]">
+          <span className="text-sm font-semibold text-[var(--text-primary)]">
             {goalProgressPercent}%
           </span>
         </div>
 
         <ProgressBar
           value={goalProgressPercent}
-          color={goalMet ? "#34B67A" : "#4F7DF3"}
+          color={goalMet ? "var(--accent-green)" : "var(--accent-blue)"}
           height="h-3"
           label="Daily study goal progress"
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#788197]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--text-secondary)]">
           <span>
             {goalMet
               ? "Today counts as a productive day toward your streak."
@@ -78,7 +78,7 @@ export function DailyProgress() {
 
           <Link
             href="/settings"
-            className="inline-flex items-center gap-1 font-medium text-[#4F7DF3] hover:underline"
+            className="inline-flex items-center gap-1 font-medium text-[var(--accent-blue)] hover:underline"
           >
             <Settings2 className="h-3.5 w-3.5" />
             Adjust target

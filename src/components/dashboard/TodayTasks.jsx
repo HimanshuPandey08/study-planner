@@ -51,7 +51,7 @@ export function TodayTasks() {
             </Button>
             <Link
               href="/planner"
-              className="inline-flex items-center gap-1 h-8 px-3 rounded-xl text-xs font-medium text-[#4F7DF3] hover:bg-[#4F7DF3]/10 transition-colors"
+              className="inline-flex items-center gap-1 h-8 px-3 rounded-xl text-xs font-medium text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/12 transition-colors"
             >
               View All Tasks
               <ArrowRight className="h-3.5 w-3.5" />
@@ -77,7 +77,7 @@ export function TodayTasks() {
           }
         />
       ) : (
-        <div className="divide-y divide-[#F1F4FA]">
+        <div className="divide-y divide-[var(--border-divider)]">
           {todayTasks.map((task) => {
             const isCompleted = task.status === TASK_STATUS.COMPLETED;
             const subject = subjectMap.get(task.subjectId);
@@ -99,10 +99,10 @@ export function TodayTasks() {
                       : `Mark "${task.title}" as completed`
                   }
                   onClick={() => toggleTaskStatus(task.id)}
-                  className={`mt-0.5 h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7DF3]/50 ${
+                  className={`mt-0.5 h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/50 ${
                     isCompleted
-                      ? "bg-[#34B67A] border-[#34B67A] text-white"
-                      : "bg-white border-[#CFD6E6] hover:border-[#4F7DF3]"
+                      ? "bg-[var(--accent-green)] border-[var(--accent-green)] text-white"
+                      : "bg-[var(--surface)] border-[var(--border-checkbox)] hover:border-[var(--accent-blue)]"
                   }`}
                 >
                   {isCompleted && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
@@ -113,8 +113,8 @@ export function TodayTasks() {
                     <p
                       className={`text-sm font-medium break-words ${
                         isCompleted
-                          ? "line-through text-[#A0A7B5]"
-                          : "text-[#202538]"
+                          ? "line-through text-[var(--text-muted)]"
+                          : "text-[var(--text-primary)]"
                       }`}
                     >
                       {task.title}
@@ -124,8 +124,8 @@ export function TodayTasks() {
                       <Badge
                         className={
                           isCompleted
-                            ? "bg-[#34B67A]/12 text-[#238D5C] border-[#34B67A]/25"
-                            : "bg-[#6366F1]/10 text-[#4F52C9] border-[#6366F1]/20"
+                            ? "bg-[var(--accent-green)]/12 text-[var(--accent-green-text)] border-[var(--accent-green)]/25"
+                            : "bg-[var(--accent-indigo)]/12 text-[var(--accent-indigo)] border-[var(--accent-indigo)]/25"
                         }
                       >
                         {isCompleted ? "Completed" : "Pending"}
@@ -134,7 +134,7 @@ export function TodayTasks() {
                         type="button"
                         onClick={() => openTaskModal({ task })}
                         aria-label={`Edit "${task.title}"`}
-                        className="p-1 rounded-lg text-[#A0A7B5] hover:text-[#202538] hover:bg-[#F7F8FC] transition-colors cursor-pointer"
+                        className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -145,7 +145,7 @@ export function TodayTasks() {
                     {subject && (
                       <Badge
                         dotColor={subject.color}
-                        className="bg-[#F7F8FC] text-[#202538] border-[#E9ECF3]"
+                        className="bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                       >
                         {subject.name}
                       </Badge>
@@ -155,8 +155,8 @@ export function TodayTasks() {
                       {priorityMeta.label}
                     </Badge>
 
-                    <span className="inline-flex items-center gap-1 text-xs text-[#788197]">
-                      <Clock className="h-3 w-3 text-[#A0A7B5]" />
+                    <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                      <Clock className="h-3 w-3 text-[var(--text-muted)]" />
                       {formatDuration(task.estimatedMinutes)}
                     </span>
                   </div>

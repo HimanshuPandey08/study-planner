@@ -1,6 +1,6 @@
 export function ProgressBar({
   value = 0,
-  color = "#4F7DF3",
+  color = "var(--accent-blue)",
   height = "h-2.5",
   className = "",
   label = "Progress",
@@ -9,7 +9,7 @@ export function ProgressBar({
 
   return (
     <div
-      className={`w-full bg-[#EEF1F8] rounded-full overflow-hidden ${height} ${className}`}
+      className={`w-full bg-[var(--surface-track)] rounded-full overflow-hidden ${height} ${className}`}
       role="progressbar"
       aria-label={label}
       aria-valuenow={clamped}

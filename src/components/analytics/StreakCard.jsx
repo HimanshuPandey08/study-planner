@@ -22,24 +22,24 @@ export function StreakCard({ streakMetrics }) {
         ? "Today already counts toward streak"
         : `Complete ${Math.max(0, dailyTarget - completedToday)} more today`,
       icon: Flame,
-      bg: "bg-[#F5A623]/12",
-      color: "text-[#F5A623]",
+      bg: "bg-[var(--accent-orange)]/12",
+      color: "text-[var(--accent-orange)]",
     },
     {
       label: "Longest Streak",
       value: `${longestStreak} day${longestStreak === 1 ? "" : "s"}`,
       subtext: "Personal best consecutive run",
       icon: Award,
-      bg: "bg-[#A78BFA]/15",
-      color: "text-[#6366F1]",
+      bg: "bg-[var(--accent-purple)]/15",
+      color: "text-[var(--accent-indigo)]",
     },
     {
       label: "Total Productive Days",
       value: totalProductiveDays,
       subtext: `Days with ${dailyTarget}+ completed tasks`,
       icon: CalendarCheck2,
-      bg: "bg-[#34B67A]/12",
-      color: "text-[#34B67A]",
+      bg: "bg-[var(--accent-green)]/12",
+      color: "text-[var(--accent-green)]",
     },
     {
       label: "Daily Task Target",
@@ -47,15 +47,15 @@ export function StreakCard({ streakMetrics }) {
       subtext: (
         <Link
           href="/settings"
-          className="inline-flex items-center gap-1 text-[#4F7DF3] font-medium hover:underline"
+          className="inline-flex items-center gap-1 text-[var(--accent-blue)] font-medium hover:underline"
         >
           <Settings2 className="h-3 w-3" />
           Configure in Settings
         </Link>
       ),
       icon: Target,
-      bg: "bg-[#4F7DF3]/12",
-      color: "text-[#4F7DF3]",
+      bg: "bg-[var(--accent-blue)]/12",
+      color: "text-[var(--accent-blue)]",
     },
   ];
 
@@ -63,10 +63,10 @@ export function StreakCard({ streakMetrics }) {
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h2 className="text-base font-semibold text-[#202538]">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Productivity Streaks
           </h2>
-          <p className="text-xs text-[#788197]">
+          <p className="text-xs text-[var(--text-secondary)]">
             Tracked by local completion dates (minimum {dailyTarget} completed
             tasks per productive day)
           </p>
@@ -79,7 +79,7 @@ export function StreakCard({ streakMetrics }) {
           return (
             <div
               key={item.label}
-              className="rounded-xl border border-[#E9ECF3] bg-[#F7F8FC]/60 p-4 flex items-start gap-3"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)]/70 p-4 flex items-start gap-3"
             >
               <div
                 className={`h-10 w-10 rounded-xl ${item.bg} ${item.color} flex items-center justify-center shrink-0`}
@@ -87,13 +87,13 @@ export function StreakCard({ streakMetrics }) {
                 <Icon className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#788197]">
+                <p className="text-xs font-medium text-[var(--text-secondary)]">
                   {item.label}
                 </p>
-                <p className="text-xl font-bold text-[#202538] mt-0.5">
+                <p className="text-xl font-bold text-[var(--text-primary)] mt-0.5">
                   {item.value}
                 </p>
-                <div className="text-[11px] text-[#788197] mt-1">
+                <div className="text-[11px] text-[var(--text-secondary)] mt-1">
                   {item.subtext}
                 </div>
               </div>

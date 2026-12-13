@@ -10,7 +10,7 @@ export function AppShell({ children }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex bg-[#F7F8FC] text-[#202538]">
+    <div className="min-h-screen flex bg-[var(--background)] text-[var(--text-primary)]">
       <Sidebar />
       <MobileNavigation
         isOpen={mobileNavOpen}

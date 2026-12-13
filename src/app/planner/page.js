@@ -5,7 +5,7 @@ export default function PlannerPage() {
   return (
     <Suspense
       fallback={
-        <div className="bg-white border border-[#E9ECF3] rounded-2xl p-6 text-sm text-[#788197]">
+        <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-6 text-sm text-[var(--text-secondary)]">
           Loading study planner...
         </div>
       }

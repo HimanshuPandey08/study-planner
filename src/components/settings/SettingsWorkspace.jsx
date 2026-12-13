@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Info, Palette, RotateCcw, Sun } from "lucide-react";
+import { Check, Info, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
 import { APP_INFO } from "@/lib/constants";
+import { THEME_MODES } from "@/lib/theme-utils";
+import { useTheme } from "@/context/ThemeProvider";
 import { useApp } from "@/context/AppProvider";
 import { Card, CardHeader } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
@@ -11,13 +13,34 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { DailyGoalSettings } from "./DailyGoalSettings";
 import { PreferenceSettings } from "./PreferenceSettings";
 
-const THEME_SWATCHES = [
-  { label: "Primary Blue", hex: "#4F7DF3" },
-  { label: "Indigo", hex: "#6366F1" },
-  { label: "Purple", hex: "#A78BFA" },
-  { label: "Green", hex: "#34B67A" },
-  { label: "Orange", hex: "#F5A623" },
-  { label: "Pink", hex: "#EC78A8" },
+const APPEARANCE_OPTIONS = [
+  {
+    value: THEME_MODES.LIGHT,
+    label: "Light",
+    description: "Bright white cards over a soft off-white canvas.",
+    icon: Sun,
+    previewBg: "#F7F8FC",
+    previewCard: "#FFFFFF",
+    previewAccent: "#4F7DF3",
+  },
+  {
+    value: THEME_MODES.DARK,
+    label: "Dark",
+    description: "Deep slate surfaces designed for comfortable low-light study.",
+    icon: Moon,
+    previewBg: "#101522",
+    previewCard: "#1B2435",
+    previewAccent: "#7295FF",
+  },
+  {
+    value: THEME_MODES.SYSTEM,
+    label: "System",
+    description: "Automatically follows your operating system appearance.",
+    icon: Monitor,
+    previewBg: "linear-gradient(135deg, #F7F8FC 50%, #101522 50%)",
+    previewCard: "linear-gradient(135deg, #FFFFFF 50%, #1B2435 50%)",
+    previewAccent: "#6366F1",
+  },
 ];
 
 export function SettingsWorkspace() {
@@ -29,7 +52,19 @@ export function SettingsWorkspace() {
     resetSampleData,
   } = useApp();
 
+  const { themePreference, resolvedTheme, systemTheme, isHydrated, setTheme } =
+    useTheme();
+
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+
+  const isDark = resolvedTheme === THEME_MODES.DARK;
+  const activeStatusLabel = !isHydrated
+    ? "Loading theme..."
+    : themePreference === THEME_MODES.SYSTEM
+    ? `${isDark ? "Dark" : "Light"} (System)`
+    : isDark
+    ? "Dark Mode Active"
+    : "Light Mode Active";
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -49,45 +84,84 @@ export function SettingsWorkspace() {
       <Card>
         <CardHeader
           title="Appearance"
-          subtitle="Visual theme and color system information"
+          subtitle="Choose Light, Dark, or follow your System color preference (saved automatically)"
           action={
-            <Badge className="bg-[#4F7DF3]/10 text-[#4F7DF3] border-[#4F7DF3]/25">
-              <Sun className="h-3 w-3" />
-              Light Mode Active
+            <Badge className="bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/25">
+              {isDark ? (
+                <Moon className="h-3 w-3" />
+              ) : (
+                <Sun className="h-3 w-3" />
+              )}
+              {activeStatusLabel}
             </Badge>
           }
         />
 
-        <div className="rounded-xl bg-[#F7F8FC] border border-[#E9ECF3] p-4 space-y-3">
-          <div className="flex items-start gap-3">
-            <div className="h-9 w-9 rounded-xl bg-white border border-[#E9ECF3] text-[#4F7DF3] flex items-center justify-center shrink-0">
-              <Palette className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-[#202538]">
-                Mixed Light Workspace Theme
-              </p>
-              <p className="text-xs text-[#788197] mt-0.5 leading-relaxed">
-                Clean white surfaces (#FFFFFF) over a soft slate-tinted canvas
-                (#F7F8FC) paired with consistent colorful semantic accents.
-              </p>
-            </div>
-          </div>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3.5"
+          role="radiogroup"
+          aria-label="Application theme mode"
+        >
+          {APPEARANCE_OPTIONS.map((option) => {
+            const Icon = option.icon;
+            const selected = themePreference === option.value;
+            const desc =
+              option.value === THEME_MODES.SYSTEM
+                ? `Matches OS (currently ${
+                    systemTheme === THEME_MODES.DARK ? "Dark" : "Light"
+                  }).`
+                : option.description;
 
-          <div className="flex flex-wrap gap-2 pt-1">
-            {THEME_SWATCHES.map((swatch) => (
-              <div
-                key={swatch.hex}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E9ECF3] text-[11px] text-[#202538]"
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setTheme(option.value)}
+                className={`text-left rounded-2xl border p-3.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${
+                  selected
+                    ? "border-[var(--accent-blue)] bg-[var(--accent-blue)]/8 ring-1 ring-[var(--accent-blue)]/30"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-secondary)]/60 hover:bg-[var(--surface-secondary)] hover:border-[var(--border-hover)]"
+                }`}
               >
-                <span
-                  className="h-3 w-3 rounded-full"
-                  style={{ backgroundColor: swatch.hex }}
-                />
-                <span>{swatch.label}</span>
-              </div>
-            ))}
-          </div>
+                {/* Mini Theme Preview */}
+                <div
+                  className="h-14 rounded-xl border border-[var(--border-subtle)] p-2 flex items-center justify-between mb-3"
+                  style={{ background: option.previewBg }}
+                  aria-hidden="true"
+                >
+                  <div
+                    className="h-8 w-3/4 rounded-lg shadow-2xs flex items-center gap-1.5 px-2"
+                    style={{ background: option.previewCard }}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: option.previewAccent }}
+                    />
+                    <span className="h-1.5 w-10 rounded-full bg-current opacity-20" />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                    <Icon className="h-4 w-4 text-[var(--accent-blue)]" />
+                    {option.label}
+                  </span>
+
+                  {selected && (
+                    <span className="h-5 w-5 rounded-full bg-[var(--accent-blue)] text-white flex items-center justify-center shrink-0">
+                      <Check className="h-3 w-3 stroke-[2.5]" />
+                    </span>
+                  )}
+                </div>
+
+                <p className="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
+                  {desc}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </Card>
 
@@ -100,22 +174,22 @@ export function SettingsWorkspace() {
 
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#6366F1]/12 text-[#6366F1] flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-[var(--accent-indigo)]/12 text-[var(--accent-indigo)] flex items-center justify-center shrink-0">
               <Info className="h-5 w-5" />
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-[#202538]">
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
                   {APP_INFO.name}
                 </h3>
                 <Badge>v{APP_INFO.version}</Badge>
               </div>
-              <p className="text-xs text-[#788197] leading-relaxed max-w-xl">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xl">
                 {APP_INFO.description}
               </p>
-              <p className="text-[11px] text-[#A0A7B5]">
-                {APP_INFO.phase} • Changes are stored in-memory for this
-                session.
+              <p className="text-[11px] text-[var(--text-muted)]">
+                {APP_INFO.phase} • Theme preference persists in localStorage;
+                tasks and subjects are stored in-memory for this session.
               </p>
             </div>
           </div>

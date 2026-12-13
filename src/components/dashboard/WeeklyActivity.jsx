@@ -53,26 +53,28 @@ export function WeeklyActivity() {
                   day.completed === 1 ? "" : "s"
                 }`}
               >
-                <span className="text-[11px] font-semibold text-[#788197] group-hover:text-[#202538]">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
                   {day.completed}
                 </span>
-                <div className="w-full max-w-[34px] h-24 bg-[#F1F4FA] rounded-xl flex items-end overflow-hidden p-0.5">
+                <div className="w-full max-w-[34px] h-24 bg-[var(--surface-muted)] rounded-xl flex items-end overflow-hidden p-0.5">
                   <div
                     className="w-full rounded-lg transition-all duration-300"
                     style={{
                       height: `${day.completed === 0 ? 4 : Math.max(14, heightPct)}%`,
                       backgroundColor:
                         day.completed === 0
-                          ? "#E2E7F2"
+                          ? "var(--border-hover)"
                           : hitTarget
-                          ? "#34B67A"
-                          : "#4F7DF3",
+                          ? "var(--accent-green)"
+                          : "var(--accent-blue)",
                     }}
                   />
                 </div>
                 <span
                   className={`text-[11px] font-medium ${
-                    isToday ? "text-[#4F7DF3] font-semibold" : "text-[#788197]"
+                    isToday
+                      ? "text-[var(--accent-blue)] font-semibold"
+                      : "text-[var(--text-secondary)]"
                   }`}
                 >
                   {day.label}
@@ -82,14 +84,14 @@ export function WeeklyActivity() {
           })}
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[#F1F4FA] flex flex-wrap items-center justify-between gap-2 text-xs text-[#788197]">
+        <div className="mt-4 pt-3 border-t border-[var(--border-divider)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-[#34B67A]" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-[var(--accent-green)]" />
               Goal met ({settings.dailyTarget}+)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-[#4F7DF3]" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-[var(--accent-blue)]" />
               In progress
             </span>
           </div>

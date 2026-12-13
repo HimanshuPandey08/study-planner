@@ -102,16 +102,16 @@ export function SubjectsWorkspace() {
   return (
     <div className="space-y-6">
       {/* Top Overview Bar */}
-      <div className="bg-white border border-[#E9ECF3] rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(32,37,56,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#788197]">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
             Subject Organization
           </p>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-[#202538]">
+            <span className="text-2xl font-bold text-[var(--text-primary)]">
               {subjects.length}
             </span>
-            <span className="text-sm text-[#788197]">
+            <span className="text-sm text-[var(--text-secondary)]">
               custom subject{subjects.length === 1 ? "" : "s"} •{" "}
               {tasks.length} total tasks
             </span>

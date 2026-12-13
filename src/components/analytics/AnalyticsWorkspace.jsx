@@ -32,18 +32,18 @@ export function AnalyticsWorkspace() {
   return (
     <div className="space-y-6">
       {/* Header + Time Filter Bar */}
-      <div className="bg-white border border-[#E9ECF3] rounded-2xl p-4 shadow-[0_1px_2px_rgba(32,37,56,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-4 shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-[#202538]">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
             Consistency & Study Analytics
           </h2>
-          <p className="text-xs text-[#788197]">
+          <p className="text-xs text-[var(--text-secondary)]">
             All metrics update live as tasks are completed, reopened, or added.
           </p>
         </div>
 
         <div
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F7F8FC] border border-[#E9ECF3]"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)]"
           role="tablist"
           aria-label="Analytics time period"
         >
@@ -58,8 +58,8 @@ export function AnalyticsWorkspace() {
                 onClick={() => setRange(item.value)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-white text-[#4F7DF3] shadow-2xs border border-[#E9ECF3]"
-                    : "text-[#788197] hover:text-[#202538]"
+                    ? "bg-[var(--surface)] text-[var(--accent-blue)] shadow-2xs border border-[var(--border-subtle)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}

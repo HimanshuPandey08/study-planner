@@ -16,16 +16,16 @@ export function SidebarNavContent({ onNavigate }) {
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 px-4 py-5 border-b border-[#E9ECF3]"
+          className="flex items-center gap-3 px-4 py-5 border-b border-[var(--border-subtle)]"
         >
-          <div className="h-9 w-9 rounded-xl bg-[#4F7DF3] text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-[var(--accent-blue)] text-white flex items-center justify-center shadow-xs shrink-0">
             <GraduationCap className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[#202538] tracking-tight truncate">
+            <p className="text-sm font-bold text-[var(--text-primary)] tracking-tight truncate">
               {APP_INFO.name}
             </p>
-            <p className="text-[11px] text-[#788197] truncate">
+            <p className="text-[11px] text-[var(--text-secondary)] truncate">
               Personal Workspace
             </p>
           </div>
@@ -48,13 +48,15 @@ export function SidebarNavContent({ onNavigate }) {
                 aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   isActive
-                    ? "bg-[#4F7DF3]/10 text-[#4F7DF3]"
-                    : "text-[#788197] hover:text-[#202538] hover:bg-[#F7F8FC]"
+                    ? "bg-[var(--accent-blue)]/12 text-[var(--accent-blue)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
                 }`}
               >
                 <Icon
                   className={`h-[18px] w-[18px] shrink-0 ${
-                    isActive ? "text-[#4F7DF3]" : "text-[#788197]"
+                    isActive
+                      ? "text-[var(--accent-blue)]"
+                      : "text-[var(--text-secondary)]"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -65,22 +67,22 @@ export function SidebarNavContent({ onNavigate }) {
       </div>
 
       {/* Bottom Profile Placeholder & Version */}
-      <div className="p-3 border-t border-[#E9ECF3] space-y-2.5">
-        <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#E9ECF3]">
-          <div className="h-8 w-8 rounded-full bg-[#6366F1]/12 text-[#6366F1] flex items-center justify-center shrink-0">
+      <div className="p-3 border-t border-[var(--border-subtle)] space-y-2.5">
+        <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)]">
+          <div className="h-8 w-8 rounded-full bg-[var(--accent-indigo)]/15 text-[var(--accent-indigo)] flex items-center justify-center shrink-0">
             <User className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#202538] truncate">
+            <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
               Personal Planner
             </p>
-            <p className="text-[11px] text-[#788197] truncate">
+            <p className="text-[11px] text-[var(--text-secondary)] truncate">
               Local Study Mode
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-2 text-[11px] text-[#A0A7B5]">
+        <div className="flex items-center justify-between px-2 text-[11px] text-[var(--text-muted)]">
           <span>{APP_INFO.name}</span>
           <span>v{APP_INFO.version}</span>
         </div>
@@ -91,7 +93,7 @@ export function SidebarNavContent({ onNavigate }) {
 
 export function Sidebar() {
   return (
-    <aside className="hidden lg:flex lg:w-[252px] lg:shrink-0 lg:flex-col bg-white border-r border-[#E9ECF3] sticky top-0 h-screen">
+    <aside className="hidden lg:flex lg:w-[252px] lg:shrink-0 lg:flex-col bg-[var(--sidebar-bg)] border-r border-[var(--border-subtle)] sticky top-0 h-screen">
       <SidebarNavContent />
     </aside>
   );

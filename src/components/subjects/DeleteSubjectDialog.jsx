@@ -67,7 +67,7 @@ export function DeleteSubjectDialog({
         <div className="space-y-1.5">
           <label
             htmlFor="reassign-subject"
-            className="block text-xs font-semibold text-[#202538]"
+            className="block text-xs font-semibold text-[var(--text-primary)]"
           >
             Reassign {associatedTaskCount} task
             {associatedTaskCount === 1 ? "" : "s"} to:
@@ -79,7 +79,7 @@ export function DeleteSubjectDialog({
               setReassignTargetId(e.target.value);
               setError("");
             }}
-            className="w-full rounded-xl border border-[#E9ECF3] bg-white px-3 py-2 text-sm text-[#202538] focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35"
           >
             {otherSubjects.map((other) => (
               <option key={other.id} value={other.id}>
@@ -90,7 +90,9 @@ export function DeleteSubjectDialog({
         </div>
       )}
 
-      {error && <p className="text-xs text-[#E5486D]">{error}</p>}
+      {error && (
+        <p className="text-xs text-[#E5486D] dark:text-[#F08AB7]">{error}</p>
+      )}
     </ConfirmDialog>
   );
 }

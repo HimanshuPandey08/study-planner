@@ -15,19 +15,22 @@ export const PRIORITIES = {
 export const PRIORITY_META = {
   HIGH: {
     label: "High",
-    badgeClass: "bg-[#EC78A8]/12 text-[#C84B7F] border-[#EC78A8]/25",
+    badgeClass:
+      "bg-[var(--accent-pink)]/12 text-[var(--accent-pink-text)] border-[var(--accent-pink)]/25",
     dotColor: "#EC78A8",
     rank: 0,
   },
   MEDIUM: {
     label: "Medium",
-    badgeClass: "bg-[#F5A623]/12 text-[#B87409] border-[#F5A623]/25",
+    badgeClass:
+      "bg-[var(--accent-orange)]/12 text-[var(--accent-orange-text)] border-[var(--accent-orange)]/25",
     dotColor: "#F5A623",
     rank: 1,
   },
   LOW: {
     label: "Low",
-    badgeClass: "bg-[#4F7DF3]/12 text-[#3561D6] border-[#4F7DF3]/25",
+    badgeClass:
+      "bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/25",
     dotColor: "#4F7DF3",
     rank: 2,
   },

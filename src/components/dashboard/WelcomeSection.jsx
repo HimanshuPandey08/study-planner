@@ -23,27 +23,27 @@ export function WelcomeSection() {
   }
 
   return (
-    <section className="bg-white border border-[#E9ECF3] rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(32,37,56,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="min-w-0">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#4F7DF3]/10 text-[#4F7DF3] text-xs font-medium mb-2.5">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] text-xs font-medium mb-2.5">
           <Calendar className="h-3.5 w-3.5" />
           <span>{formattedDate}</span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-[#202538] tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
           {greeting}, Welcome back!
         </h2>
-        <p className="mt-1 text-sm text-[#788197] max-w-2xl leading-relaxed">
+        <p className="mt-1 text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
           {subtitle}
         </p>
       </div>
 
-      <div className="shrink-0 flex items-center gap-2.5 self-start sm:self-center px-3.5 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#E9ECF3]">
-        <Sparkles className="h-4 w-4 text-[#6366F1]" />
+      <div className="shrink-0 flex items-center gap-2.5 self-start sm:self-center px-3.5 py-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)]">
+        <Sparkles className="h-4 w-4 text-[var(--accent-indigo)]" />
         <div className="text-xs">
-          <p className="font-semibold text-[#202538]">
+          <p className="font-semibold text-[var(--text-primary)]">
             {streakMetrics.goalMet ? "Daily Goal Met" : "Daily Target"}
           </p>
-          <p className="text-[#788197]">
+          <p className="text-[var(--text-secondary)]">
             {streakMetrics.completedToday} / {streakMetrics.dailyTarget} tasks
           </p>
         </div>

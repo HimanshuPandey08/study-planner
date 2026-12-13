@@ -29,8 +29,8 @@ export function TaskCard({
     <div
       className={`group rounded-2xl border p-3.5 sm:p-4 transition-all ${
         isCompleted
-          ? "bg-[#F7F8FC]/80 border-[#E9ECF3]"
-          : "bg-white border-[#E9ECF3] hover:border-[#D3DAF0] shadow-[0_1px_2px_rgba(32,37,56,0.03)]"
+          ? "bg-[var(--surface-secondary)]/80 border-[var(--border-subtle)]"
+          : "bg-[var(--surface)] border-[var(--border-subtle)] hover:border-[var(--border-hover)] shadow-[var(--card-shadow)]"
       }`}
     >
       <div className="flex items-start gap-3">
@@ -44,10 +44,10 @@ export function TaskCard({
               : `Mark "${task.title}" as completed`
           }
           onClick={() => onToggle?.(task.id)}
-          className={`mt-0.5 h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7DF3]/50 ${
+          className={`mt-0.5 h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/50 ${
             isCompleted
-              ? "bg-[#34B67A] border-[#34B67A] text-white"
-              : "bg-white border-[#CFD6E6] hover:border-[#4F7DF3]"
+              ? "bg-[var(--accent-green)] border-[var(--accent-green)] text-white"
+              : "bg-[var(--surface)] border-[var(--border-checkbox)] hover:border-[var(--accent-blue)]"
           }`}
         >
           {isCompleted && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
@@ -58,8 +58,8 @@ export function TaskCard({
             <h3
               className={`text-sm font-semibold leading-snug break-words ${
                 isCompleted
-                  ? "line-through text-[#A0A7B5]"
-                  : "text-[#202538]"
+                  ? "line-through text-[var(--text-muted)]"
+                  : "text-[var(--text-primary)]"
               }`}
             >
               {task.title}
@@ -68,8 +68,8 @@ export function TaskCard({
             <Badge
               className={
                 isCompleted
-                  ? "bg-[#34B67A]/12 text-[#238D5C] border-[#34B67A]/25"
-                  : "bg-[#6366F1]/10 text-[#4F52C9] border-[#6366F1]/20"
+                  ? "bg-[var(--accent-green)]/12 text-[var(--accent-green-text)] border-[var(--accent-green)]/25"
+                  : "bg-[var(--accent-indigo)]/12 text-[var(--accent-indigo)] border-[var(--accent-indigo)]/25"
               }
             >
               {isCompleted ? "Completed" : "Pending"}
@@ -79,7 +79,9 @@ export function TaskCard({
           {task.description && (
             <p
               className={`mt-1 text-xs leading-relaxed ${
-                isCompleted ? "text-[#A0A7B5]" : "text-[#788197]"
+                isCompleted
+                  ? "text-[var(--text-muted)]"
+                  : "text-[var(--text-secondary)]"
               }`}
             >
               {task.description}
@@ -90,7 +92,7 @@ export function TaskCard({
             {subject && (
               <Badge
                 dotColor={subject.color}
-                className="bg-[#F7F8FC] text-[#202538] border-[#E9ECF3]"
+                className="bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border-subtle)]"
               >
                 {subject.name}
               </Badge>
@@ -100,32 +102,34 @@ export function TaskCard({
               {priorityMeta.label} Priority
             </Badge>
 
-            <span className="inline-flex items-center gap-1 text-xs text-[#788197]">
-              <Clock className="h-3.5 w-3.5 text-[#A0A7B5]" />
+            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+              <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               {formatDuration(task.estimatedMinutes)}
             </span>
 
             {showDate && (
-              <span className="text-xs text-[#788197]">
+              <span className="text-xs text-[var(--text-secondary)]">
                 • {formatDisplayDate(task.scheduledDate, dateFormat)}
               </span>
             )}
           </div>
 
           {task.notes && (
-            <p className="mt-2 text-xs text-[#788197] bg-[#F7F8FC] border border-[#E9ECF3] rounded-lg px-2.5 py-1.5">
-              <span className="font-medium text-[#202538]">Note:</span>{" "}
+            <p className="mt-2 text-xs text-[var(--text-secondary)] bg-[var(--surface-secondary)] border border-[var(--border-subtle)] rounded-lg px-2.5 py-1.5">
+              <span className="font-medium text-[var(--text-primary)]">
+                Note:
+              </span>{" "}
               {task.notes}
             </p>
           )}
 
           {showActions && (
-            <div className="mt-3 pt-2.5 border-t border-[#F1F4FA] flex flex-wrap items-center gap-1.5">
+            <div className="mt-3 pt-2.5 border-t border-[var(--border-divider)] flex flex-wrap items-center gap-1.5">
               {onEdit && (
                 <button
                   type="button"
                   onClick={() => onEdit(task)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#788197] hover:text-[#202538] hover:bg-[#F7F8FC] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
@@ -136,7 +140,7 @@ export function TaskCard({
                 <button
                   type="button"
                   onClick={() => onReschedule(task)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#4F7DF3] hover:bg-[#4F7DF3]/10 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/12 transition-colors cursor-pointer"
                 >
                   <CalendarClock className="h-3.5 w-3.5" />
                   Reschedule
@@ -147,7 +151,7 @@ export function TaskCard({
                 <button
                   type="button"
                   onClick={() => onDelete(task)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[#C84B7F] hover:bg-[#EC78A8]/12 transition-colors cursor-pointer ml-auto"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-[var(--accent-pink-text)] hover:bg-[var(--accent-pink)]/12 transition-colors cursor-pointer ml-auto"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete

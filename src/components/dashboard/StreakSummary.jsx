@@ -25,7 +25,7 @@ export function StreakSummary() {
         action={
           <Link
             href="/analytics"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#4F7DF3] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)] hover:underline"
           >
             Streaks & Stats
             <ArrowRight className="h-3.5 w-3.5" />
@@ -34,46 +34,60 @@ export function StreakSummary() {
       />
 
       <div className="grid grid-cols-3 gap-2.5 mb-4">
-        <div className="rounded-xl bg-[#F5A623]/10 border border-[#F5A623]/20 p-3 text-center">
-          <div className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-white text-[#F5A623] mb-1.5 shadow-2xs">
+        <div className="rounded-xl bg-[var(--accent-orange)]/12 border border-[var(--accent-orange)]/25 p-3 text-center">
+          <div className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-[var(--surface)] text-[var(--accent-orange)] mb-1.5 shadow-2xs">
             <Flame className="h-4 w-4" />
           </div>
-          <p className="text-lg font-bold text-[#202538]">{currentStreak}</p>
-          <p className="text-[11px] text-[#788197]">Current Streak</p>
+          <p className="text-lg font-bold text-[var(--text-primary)]">
+            {currentStreak}
+          </p>
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Current Streak
+          </p>
         </div>
 
-        <div className="rounded-xl bg-[#A78BFA]/10 border border-[#A78BFA]/20 p-3 text-center">
-          <div className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-white text-[#6366F1] mb-1.5 shadow-2xs">
+        <div className="rounded-xl bg-[var(--accent-purple)]/12 border border-[var(--accent-purple)]/25 p-3 text-center">
+          <div className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-[var(--surface)] text-[var(--accent-indigo)] mb-1.5 shadow-2xs">
             <Award className="h-4 w-4" />
           </div>
-          <p className="text-lg font-bold text-[#202538]">{longestStreak}</p>
-          <p className="text-[11px] text-[#788197]">Longest Streak</p>
+          <p className="text-lg font-bold text-[var(--text-primary)]">
+            {longestStreak}
+          </p>
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Longest Streak
+          </p>
         </div>
 
-        <div className="rounded-xl bg-[#34B67A]/10 border border-[#34B67A]/20 p-3 text-center">
-          <div className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-white text-[#34B67A] mb-1.5 shadow-2xs">
+        <div className="rounded-xl bg-[var(--accent-green)]/12 border border-[var(--accent-green)]/25 p-3 text-center">
+          <div className="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-[var(--surface)] text-[var(--accent-green)] mb-1.5 shadow-2xs">
             <CalendarCheck2 className="h-4 w-4" />
           </div>
-          <p className="text-lg font-bold text-[#202538]">
+          <p className="text-lg font-bold text-[var(--text-primary)]">
             {totalProductiveDays}
           </p>
-          <p className="text-[11px] text-[#788197]">Productive Days</p>
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Productive Days
+          </p>
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#F7F8FC] border border-[#E9ECF3] p-3 space-y-2">
+      <div className="rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)] p-3 space-y-2">
         <div className="flex items-center justify-between text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#202538]">
-            <Target className="h-3.5 w-3.5 text-[#4F7DF3]" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+            <Target className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
             Daily Goal Progress
           </span>
-          <span className="font-semibold text-[#202538]">
+          <span className="font-semibold text-[var(--text-primary)]">
             {completedToday} / {dailyTarget}
           </span>
         </div>
         <ProgressBar
           value={goalProgressPercent}
-          color={completedToday >= dailyTarget ? "#34B67A" : "#4F7DF3"}
+          color={
+            completedToday >= dailyTarget
+              ? "var(--accent-green)"
+              : "var(--accent-blue)"
+          }
           height="h-2"
           label="Daily goal progress in streak summary"
         />

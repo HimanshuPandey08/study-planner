@@ -1,6 +1,6 @@
 export function Badge({
   children,
-  className = "bg-[#F1F4FA] text-[#788197] border-[#E9ECF3]",
+  className = "bg-[var(--surface-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
   dotColor = null,
 }) {
   return (

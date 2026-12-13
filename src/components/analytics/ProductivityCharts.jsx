@@ -45,7 +45,9 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
   });
 
   const linePath = trendPoints
-    .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+    .map(
+      (pt, i) => `${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`
+    )
     .join(" ");
 
   const areaPath =
@@ -83,24 +85,24 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
                   day.minutes
                 )})`}
               >
-                <span className="text-xs font-semibold text-[#202538]">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
                   {day.completed}
                 </span>
-                <div className="w-full max-w-[38px] h-28 bg-[#F1F4FA] rounded-xl flex items-end p-0.5 overflow-hidden">
+                <div className="w-full max-w-[38px] h-28 bg-[var(--surface-muted)] rounded-xl flex items-end p-0.5 overflow-hidden">
                   <div
                     className="w-full rounded-lg transition-all duration-300"
                     style={{
                       height: `${day.completed === 0 ? 4 : Math.max(12, pct)}%`,
                       backgroundColor:
                         day.completed === 0
-                          ? "#E2E7F2"
+                          ? "var(--border-hover)"
                           : hit
-                          ? "#34B67A"
-                          : "#4F7DF3",
+                          ? "var(--accent-green)"
+                          : "var(--accent-blue)",
                     }}
                   />
                 </div>
-                <span className="text-[11px] font-medium text-[#788197]">
+                <span className="text-[11px] font-medium text-[var(--text-secondary)]">
                   {day.label}
                 </span>
               </div>
@@ -132,20 +134,22 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
                   month.minutes
                 )})`}
               >
-                <span className="text-[11px] font-semibold text-[#202538]">
+                <span className="text-[11px] font-semibold text-[var(--text-primary)]">
                   {month.completed}
                 </span>
-                <div className="w-full max-w-[32px] h-28 bg-[#F1F4FA] rounded-xl flex items-end p-0.5 overflow-hidden">
+                <div className="w-full max-w-[32px] h-28 bg-[var(--surface-muted)] rounded-xl flex items-end p-0.5 overflow-hidden">
                   <div
                     className="w-full rounded-lg transition-all duration-300"
                     style={{
                       height: `${month.completed === 0 ? 4 : Math.max(10, pct)}%`,
                       backgroundColor:
-                        month.completed === 0 ? "#E2E7F2" : "#6366F1",
+                        month.completed === 0
+                          ? "var(--border-hover)"
+                          : "var(--accent-indigo)",
                     }}
                   />
                 </div>
-                <span className="text-[11px] font-medium text-[#788197]">
+                <span className="text-[11px] font-medium text-[var(--text-secondary)]">
                   {month.label}
                 </span>
               </div>
@@ -171,7 +175,7 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
         ) : (
           <div className="space-y-4">
             {/* Stacked distribution bar */}
-            <div className="h-3.5 w-full rounded-full bg-[#F1F4FA] overflow-hidden flex">
+            <div className="h-3.5 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden flex">
               {subjectDistribution
                 .filter((s) => s.minutes > 0)
                 .map((subj) => (
@@ -199,17 +203,17 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: subj.color }}
                     />
-                    <span className="font-medium text-[#202538] truncate">
+                    <span className="font-medium text-[var(--text-primary)] truncate">
                       {subj.name}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0 text-[#788197]">
+                  <div className="flex items-center gap-3 shrink-0 text-[var(--text-secondary)]">
                     <span>
                       {subj.completedCount} task
                       {subj.completedCount === 1 ? "" : "s"}
                     </span>
-                    <span className="font-semibold text-[#202538] w-14 text-right">
+                    <span className="font-semibold text-[var(--text-primary)] w-14 text-right">
                       {formatDuration(subj.minutes)}
                     </span>
                     <span className="w-9 text-right font-medium">
@@ -230,7 +234,7 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
           subtitle={`Total logged study time in ${rangeLabel.toLowerCase()}`}
           action={
             activeTrendPoint && (
-              <span className="text-xs font-semibold text-[#4F7DF3] bg-[#4F7DF3]/10 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-semibold text-[var(--accent-blue)] bg-[var(--accent-blue)]/12 border border-[var(--accent-blue)]/25 px-2.5 py-1 rounded-full">
                 {activeTrendPoint.fullLabel}:{" "}
                 {formatDuration(activeTrendPoint.minutes)}
               </span>
@@ -263,7 +267,7 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
                     x2={padX + plotW}
                     y1={y}
                     y2={y}
-                    stroke="#EEF1F8"
+                    stroke="var(--border-divider)"
                     strokeWidth="1"
                   />
                 );
@@ -271,7 +275,11 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
 
               {/* Area fill */}
               {areaPath && (
-                <path d={areaPath} fill="#4F7DF3" fillOpacity="0.12" />
+                <path
+                  d={areaPath}
+                  fill="var(--accent-blue)"
+                  fillOpacity="0.14"
+                />
               )}
 
               {/* Line */}
@@ -279,7 +287,7 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#4F7DF3"
+                  stroke="var(--accent-blue)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -297,8 +305,12 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
                       cx={pt.x}
                       cy={pt.y}
                       r={isActive ? 5 : 3.5}
-                      fill={isActive ? "#6366F1" : "#4F7DF3"}
-                      stroke="#FFFFFF"
+                      fill={
+                        isActive
+                          ? "var(--accent-indigo)"
+                          : "var(--accent-blue)"
+                      }
+                      stroke="var(--surface)"
                       strokeWidth="2"
                       className="cursor-pointer transition-all"
                       onMouseEnter={() => setHoveredTrendIdx(idx)}
@@ -310,7 +322,7 @@ export function ProductivityCharts({ analytics, dailyTarget, rangeLabel }) {
             </svg>
 
             {/* X-axis summary labels */}
-            <div className="flex items-center justify-between text-[11px] text-[#788197] px-2">
+            <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] px-2">
               <span>{trendPoints[0]?.label}</span>
               {trendPoints.length > 2 && (
                 <span>

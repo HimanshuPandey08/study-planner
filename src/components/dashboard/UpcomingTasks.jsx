@@ -32,7 +32,7 @@ export function UpcomingTasks() {
         action={
           <Link
             href="/planner"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#4F7DF3] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)] hover:underline"
           >
             Open Planner
             <ArrowRight className="h-3.5 w-3.5" />
@@ -61,13 +61,13 @@ export function UpcomingTasks() {
                 key={task.id}
                 href={`/planner?date=${task.scheduledDate}`}
                 onClick={() => setSelectedPlannerDate(task.scheduledDate)}
-                className="block rounded-xl border border-[#E9ECF3] bg-[#F7F8FC]/60 hover:bg-white hover:border-[#4F7DF3]/40 p-3 transition-all"
+                className="block rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)]/70 hover:bg-[var(--surface)] hover:border-[var(--accent-blue)]/45 p-3 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-medium text-[#202538] leading-snug line-clamp-1">
+                  <p className="text-sm font-medium text-[var(--text-primary)] leading-snug line-clamp-1">
                     {task.title}
                   </p>
-                  <span className="text-[11px] font-semibold text-[#4F7DF3] bg-[#4F7DF3]/10 px-2 py-0.5 rounded-full shrink-0">
+                  <span className="text-[11px] font-semibold text-[var(--accent-blue)] bg-[var(--accent-blue)]/12 px-2 py-0.5 rounded-full shrink-0">
                     {dateLabel}
                   </span>
                 </div>
@@ -76,7 +76,7 @@ export function UpcomingTasks() {
                   {subject ? (
                     <Badge
                       dotColor={subject.color}
-                      className="bg-white text-[#202538] border-[#E9ECF3]"
+                      className="bg-[var(--surface)] text-[var(--text-primary)] border-[var(--border-subtle)]"
                     >
                       {subject.name}
                     </Badge>
@@ -84,8 +84,8 @@ export function UpcomingTasks() {
                     <span />
                   )}
 
-                  <span className="inline-flex items-center gap-1 text-xs text-[#788197]">
-                    <Clock className="h-3 w-3 text-[#A0A7B5]" />
+                  <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                    <Clock className="h-3 w-3 text-[var(--text-muted)]" />
                     {formatDuration(task.estimatedMinutes)}
                   </span>
                 </div>

@@ -20,10 +20,10 @@ export function ConfirmDialog({
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="space-y-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-[#EC78A8]/15 text-[#C84B7F] shrink-0">
+          <div className="p-2.5 rounded-xl bg-[var(--accent-pink)]/15 text-[var(--accent-pink-text)] shrink-0">
             <AlertTriangle className="h-5 w-5" />
           </div>
-          <p className="text-sm text-[#788197] leading-relaxed pt-0.5">
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed pt-0.5">
             {message}
           </p>
         </div>

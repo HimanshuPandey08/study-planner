@@ -38,9 +38,9 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
       <div>
         <label
           htmlFor="subject-name"
-          className="block text-xs font-semibold text-[#202538] mb-1.5"
+          className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
         >
-          Subject name <span className="text-[#EC78A8]">*</span>
+          Subject name <span className="text-[var(--accent-pink)]">*</span>
         </label>
         <input
           id="subject-name"
@@ -51,23 +51,29 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
             if (errors.name) setErrors((prev) => ({ ...prev, name: null }));
           }}
           placeholder="e.g., Microeconomics, Physics 201, Spanish"
-          className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#202538] placeholder:text-[#A0A7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 ${
-            errors.name ? "border-[#E5486D]" : "border-[#E9ECF3]"
+          className={`w-full rounded-xl border px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35 ${
+            errors.name
+              ? "border-[#E5486D] dark:border-[#F08AB7]"
+              : "border-[var(--border-subtle)]"
           }`}
           autoFocus
         />
         {errors.name && (
-          <p className="mt-1 text-xs text-[#E5486D]">{errors.name}</p>
+          <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
+            {errors.name}
+          </p>
         )}
       </div>
 
       <div>
         <label
           htmlFor="subject-description"
-          className="block text-xs font-semibold text-[#202538] mb-1.5"
+          className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
         >
           Description{" "}
-          <span className="text-[#A0A7B5] font-normal">(optional)</span>
+          <span className="text-[var(--text-muted)] font-normal">
+            (optional)
+          </span>
         </label>
         <textarea
           id="subject-description"
@@ -75,15 +81,19 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Topics, syllabus goals, or textbook notes..."
-          className="w-full rounded-xl border border-[#E9ECF3] px-3.5 py-2 text-sm text-[#202538] placeholder:text-[#A0A7B5] bg-white focus:outline-none focus:ring-2 focus:ring-[#4F7DF3]/30 resize-y"
+          className="w-full rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35 resize-y"
         />
       </div>
 
       <div>
-        <span className="block text-xs font-semibold text-[#202538] mb-2">
-          Color accent <span className="text-[#EC78A8]">*</span>
+        <span className="block text-xs font-semibold text-[var(--text-primary)] mb-2">
+          Color accent <span className="text-[var(--accent-pink)]">*</span>
         </span>
-        <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Subject color">
+        <div
+          className="flex flex-wrap gap-2.5"
+          role="radiogroup"
+          aria-label="Subject color"
+        >
           {SUBJECT_COLORS.map((swatch) => {
             const selected = color === swatch.value;
             return (
@@ -95,8 +105,10 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
                 aria-label={swatch.name}
                 title={swatch.name}
                 onClick={() => setColor(swatch.value)}
-                className={`h-9 w-9 rounded-xl flex items-center justify-center transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7DF3] ${
-                  selected ? "ring-2 ring-offset-2 ring-[#202538] scale-105" : "hover:scale-105"
+                className={`h-9 w-9 rounded-xl flex items-center justify-center transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] ${
+                  selected
+                    ? "ring-2 ring-offset-2 ring-[var(--text-primary)] ring-offset-[var(--surface)] scale-105"
+                    : "hover:scale-105"
                 }`}
                 style={{ backgroundColor: swatch.value }}
               >
@@ -106,11 +118,13 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
           })}
         </div>
         {errors.color && (
-          <p className="mt-1 text-xs text-[#E5486D]">{errors.color}</p>
+          <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
+            {errors.color}
+          </p>
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E9ECF3]">
+      <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
         <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>

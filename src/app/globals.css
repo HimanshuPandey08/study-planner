@@ -1,19 +1,73 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
   --background: #f7f8fc;
+  --sidebar-bg: #ffffff;
+  --header-bg: rgba(255, 255, 255, 0.95);
   --surface: #ffffff;
+  --surface-secondary: #f7f8fc;
+  --surface-muted: #f1f4fa;
+  --surface-track: #eef1f8;
   --border-subtle: #e9ecf3;
+  --border-hover: #d5dbe9;
+  --border-divider: #f1f4fa;
+  --border-checkbox: #cfd6e6;
   --text-primary: #202538;
   --text-secondary: #788197;
   --text-muted: #a0a7b5;
   --accent-blue: #4f7df3;
+  --accent-blue-hover: #3e6ae1;
   --accent-indigo: #6366f1;
   --accent-purple: #a78bfa;
   --accent-green: #34b67a;
+  --accent-green-text: #238d5c;
   --accent-orange: #f5a623;
+  --accent-orange-text: #b87409;
   --accent-pink: #ec78a8;
+  --accent-pink-text: #c84b7f;
   --accent-yellow: #f4c95d;
+  --card-shadow: 0 1px 3px rgba(32, 37, 56, 0.04);
+  --scrollbar-thumb: #d7dce8;
+  --scrollbar-thumb-hover: #b9c1d4;
+  --heatmap-0: #eef1f8;
+  --heatmap-0-border: #e4e8f2;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101522;
+  --sidebar-bg: #151c2b;
+  --header-bg: rgba(21, 28, 43, 0.95);
+  --surface: #1b2435;
+  --surface-secondary: #222d40;
+  --surface-muted: #222d40;
+  --surface-track: #27344a;
+  --border-subtle: #2c374a;
+  --border-hover: #3b4961;
+  --border-divider: #263144;
+  --border-checkbox: #3e4d66;
+  --text-primary: #f1f5fc;
+  --text-secondary: #a5b1c5;
+  --text-muted: #78869d;
+  --accent-blue: #7295ff;
+  --accent-blue-hover: #5e84f5;
+  --accent-indigo: #818cf8;
+  --accent-purple: #a995ff;
+  --accent-green: #4bc995;
+  --accent-green-text: #6de0b0;
+  --accent-orange: #ffb65c;
+  --accent-orange-text: #ffc982;
+  --accent-pink: #f08ab7;
+  --accent-pink-text: #f7a6ca;
+  --accent-yellow: #f4c95d;
+  --card-shadow: 0 2px 8px rgba(4, 8, 18, 0.3);
+  --scrollbar-thumb: #334157;
+  --scrollbar-thumb-hover: #475975;
+  --heatmap-0: #1e273a;
+  --heatmap-0-border: #2c374a;
 }
 
 @theme inline {
@@ -43,7 +97,42 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle scrollbar for dense panels and heatmaps */
+/* Smooth animated transition across surfaces, borders, text, and charts when theme changes */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke,
+    box-shadow !important;
+  transition-duration: 300ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition-duration: 0ms !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle theme-aware scrollbar for dense panels and heatmaps */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -54,10 +143,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d7dce8;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b9c1d4;
+  background: var(--scrollbar-thumb-hover);
 }
