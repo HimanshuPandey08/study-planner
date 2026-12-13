@@ -1,0 +1,106 @@
+"use client";
+
+import Link from "next/link";
+import { Award, CalendarCheck2, Flame, Settings2, Target } from "lucide-react";
+import { Card } from "@/components/common/Card";
+
+export function StreakCard({ streakMetrics }) {
+  const {
+    currentStreak,
+    longestStreak,
+    totalProductiveDays,
+    dailyTarget,
+    completedToday,
+    goalMet,
+  } = streakMetrics;
+
+  const items = [
+    {
+      label: "Current Streak",
+      value: `${currentStreak} day${currentStreak === 1 ? "" : "s"}`,
+      subtext: goalMet
+        ? "Today already counts toward streak"
+        : `Complete ${Math.max(0, dailyTarget - completedToday)} more today`,
+      icon: Flame,
+      bg: "bg-[#F5A623]/12",
+      color: "text-[#F5A623]",
+    },
+    {
+      label: "Longest Streak",
+      value: `${longestStreak} day${longestStreak === 1 ? "" : "s"}`,
+      subtext: "Personal best consecutive run",
+      icon: Award,
+      bg: "bg-[#A78BFA]/15",
+      color: "text-[#6366F1]",
+    },
+    {
+      label: "Total Productive Days",
+      value: totalProductiveDays,
+      subtext: `Days with ${dailyTarget}+ completed tasks`,
+      icon: CalendarCheck2,
+      bg: "bg-[#34B67A]/12",
+      color: "text-[#34B67A]",
+    },
+    {
+      label: "Daily Task Target",
+      value: `${dailyTarget} task${dailyTarget === 1 ? "" : "s"}`,
+      subtext: (
+        <Link
+          href="/settings"
+          className="inline-flex items-center gap-1 text-[#4F7DF3] font-medium hover:underline"
+        >
+          <Settings2 className="h-3 w-3" />
+          Configure in Settings
+        </Link>
+      ),
+      icon: Target,
+      bg: "bg-[#4F7DF3]/12",
+      color: "text-[#4F7DF3]",
+    },
+  ];
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 className="text-base font-semibold text-[#202538]">
+            Productivity Streaks
+          </h2>
+          <p className="text-xs text-[#788197]">
+            Tracked by local completion dates (minimum {dailyTarget} completed
+            tasks per productive day)
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        {items.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.label}
+              className="rounded-xl border border-[#E9ECF3] bg-[#F7F8FC]/60 p-4 flex items-start gap-3"
+            >
+              <div
+                className={`h-10 w-10 rounded-xl ${item.bg} ${item.color} flex items-center justify-center shrink-0`}
+              >
+                <Icon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#788197]">
+                  {item.label}
+                </p>
+                <p className="text-xl font-bold text-[#202538] mt-0.5">
+                  {item.value}
+                </p>
+                <div className="text-[11px] text-[#788197] mt-1">
+                  {item.subtext}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}

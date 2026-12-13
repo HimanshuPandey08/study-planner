@@ -1,0 +1,95 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ANALYTICS_RANGES } from "@/lib/constants";
+import { computeAnalyticsData } from "@/lib/analytics-utils";
+import { useApp } from "@/context/AppProvider";
+import { StreakCard } from "./StreakCard";
+import { ActivityHeatmap } from "./ActivityHeatmap";
+import { StatisticsCards } from "./StatisticsCards";
+import { ProductivityCharts } from "./ProductivityCharts";
+
+export function AnalyticsWorkspace() {
+  const { tasks, subjects, todayKey, settings, streakMetrics } = useApp();
+  const [range, setRange] = useState("30d");
+
+  const activeRangeMeta =
+    ANALYTICS_RANGES.find((r) => r.value === range) || ANALYTICS_RANGES[1];
+
+  const analytics = useMemo(
+    () =>
+      computeAnalyticsData({
+        tasks,
+        subjects,
+        todayKey,
+        range,
+        dailyTarget: settings.dailyTarget,
+        timezone: settings.timezone,
+      }),
+    [tasks, subjects, todayKey, range, settings.dailyTarget, settings.timezone]
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Header + Time Filter Bar */}
+      <div className="bg-white border border-[#E9ECF3] rounded-2xl p-4 shadow-[0_1px_2px_rgba(32,37,56,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-[#202538]">
+            Consistency & Study Analytics
+          </h2>
+          <p className="text-xs text-[#788197]">
+            All metrics update live as tasks are completed, reopened, or added.
+          </p>
+        </div>
+
+        <div
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F7F8FC] border border-[#E9ECF3]"
+          role="tablist"
+          aria-label="Analytics time period"
+        >
+          {ANALYTICS_RANGES.map((item) => {
+            const active = range === item.value;
+            return (
+              <button
+                key={item.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setRange(item.value)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  active
+                    ? "bg-white text-[#4F7DF3] shadow-2xs border border-[#E9ECF3]"
+                    : "text-[#788197] hover:text-[#202538]"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <StreakCard streakMetrics={streakMetrics} />
+
+      <StatisticsCards
+        analytics={analytics}
+        rangeLabel={activeRangeMeta.label}
+      />
+
+      <ActivityHeatmap
+        tasks={tasks}
+        todayKey={todayKey}
+        dailyTarget={settings.dailyTarget}
+        timezone={settings.timezone}
+        startOfWeek={settings.startOfWeek}
+        dateFormat={settings.dateFormat}
+      />
+
+      <ProductivityCharts
+        analytics={analytics}
+        dailyTarget={settings.dailyTarget}
+        rangeLabel={activeRangeMeta.label}
+      />
+    </div>
+  );
+}
