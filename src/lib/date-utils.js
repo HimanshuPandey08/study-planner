@@ -70,6 +70,33 @@ export function formatDateKey(year, monthIndex, day) {
   )}`;
 }
 
+export function parseDateKeyToUtcDate(dateKey) {
+  const { year, monthIndex, day } = parseDateKey(dateKey);
+  return new Date(Date.UTC(year, monthIndex, day));
+}
+
+export function utcDateToDateKey(dateValue) {
+  if (!dateValue) return null;
+  if (typeof dateValue === "string" && isValidDateKey(dateValue)) {
+    return dateValue;
+  }
+  const dt = dateValue instanceof Date ? dateValue : new Date(dateValue);
+  if (Number.isNaN(dt.getTime())) return null;
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Returns wide UTC bounds around a local YYYY-MM-DD date key to cover all IANA timezones (-12..+14).
+ */
+export function getUtcBoundsForLocalDate(dateKey) {
+  const { year, monthIndex, day } = parseDateKey(dateKey);
+  const startMs = Date.UTC(year, monthIndex, day);
+  return {
+    windowStart: new Date(startMs - 15 * 3600 * 1000),
+    windowEnd: new Date(startMs + 39 * 3600 * 1000),
+  };
+}
+
 /**
  * Formats a Date or ISO timestamp into a YYYY-MM-DD calendar key in the target timezone.
  * Uses Intl.DateTimeFormat so UTC conversion never shifts the user's local calendar date.

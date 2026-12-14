@@ -5,8 +5,13 @@ import { useApp } from "@/context/AppProvider";
 
 export function OverviewCards() {
   const { dashboardStats } = useApp();
-  const { totalToday, completedTodayScheduled, remainingToday, completionRate } =
-    dashboardStats;
+  const {
+    totalToday,
+    completedTodayScheduled,
+    remainingToday,
+    completionRate,
+    overdueCount,
+  } = dashboardStats;
 
   const cards = [
     {
@@ -37,7 +42,9 @@ export function OverviewCards() {
       label: "Remaining Tasks",
       value: remainingToday,
       description:
-        remainingToday === 0 && totalToday > 0
+        overdueCount > 0
+          ? `${overdueCount} overdue task${overdueCount === 1 ? "" : "s"} overall`
+          : remainingToday === 0 && totalToday > 0
           ? "All today's tasks complete"
           : "Pending on today's schedule",
       icon: Clock,

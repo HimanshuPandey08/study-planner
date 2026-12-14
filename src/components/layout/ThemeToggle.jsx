@@ -27,8 +27,7 @@ const OPTIONS = [
 ];
 
 export function ThemeToggle() {
-  const { themePreference, resolvedTheme, systemTheme, isHydrated, setTheme } =
-    useTheme();
+  const { themePreference, systemTheme, isHydrated, setTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -56,7 +55,6 @@ export function ThemeToggle() {
     };
   }, [menuOpen]);
 
-  const isDark = resolvedTheme === THEME_MODES.DARK;
   const activeLabel =
     themePreference === THEME_MODES.SYSTEM
       ? "Auto"
@@ -76,24 +74,12 @@ export function ThemeToggle() {
         className="inline-flex items-center gap-2 h-10 px-2.5 sm:px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-secondary)] text-[var(--text-primary)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]/50"
       >
         <span className="relative h-4 w-4 flex items-center justify-center">
-          <Sun
-            className={`h-4 w-4 text-[var(--accent-orange)] absolute transition-all duration-350 ease-out ${
-              isDark
-                ? "opacity-0 scale-50 rotate-90"
-                : "opacity-100 scale-100 rotate-0"
-            }`}
-          />
-          <Moon
-            className={`h-4 w-4 text-[var(--accent-blue)] absolute transition-all duration-350 ease-out ${
-              isDark
-                ? "opacity-100 scale-100 rotate-0"
-                : "opacity-0 scale-50 -rotate-90"
-            }`}
-          />
+          <Sun className="h-4 w-4 text-[var(--accent-orange)] absolute transition-all duration-350 ease-out opacity-100 scale-100 rotate-0 dark:opacity-0 dark:scale-50 dark:rotate-90" />
+          <Moon className="h-4 w-4 text-[var(--accent-blue)] absolute transition-all duration-350 ease-out opacity-0 scale-50 -rotate-90 dark:opacity-100 dark:scale-100 dark:rotate-0" />
         </span>
 
         <span className="hidden md:inline text-xs font-medium text-[var(--text-secondary)]">
-          {isHydrated ? activeLabel : "Theme"}
+          {activeLabel}
         </span>
       </button>
 
@@ -113,7 +99,7 @@ export function ThemeToggle() {
             const Icon = option.icon;
             const selected = themePreference === option.value;
             const desc =
-              option.value === THEME_MODES.SYSTEM
+              option.value === THEME_MODES.SYSTEM && isHydrated
                 ? `OS: ${systemTheme === THEME_MODES.DARK ? "Dark" : "Light"}`
                 : option.description;
 

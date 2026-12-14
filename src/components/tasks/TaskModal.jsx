@@ -26,9 +26,9 @@ function TaskForm({
 
   const [title, setTitle] = useState(editingTask?.title || "");
   const [subjectId, setSubjectId] = useState(
-    editingTask?.subjectId ||
-      defaultSubjectId ||
-      (subjects.length > 0 ? subjects[0].id : "")
+    editingTask
+      ? editingTask.subjectId || ""
+      : defaultSubjectId || (subjects.length > 0 ? subjects[0].id : "")
   );
   const [description, setDescription] = useState(
     editingTask?.description || ""
@@ -52,31 +52,50 @@ function TaskForm({
   );
   const [notes, setNotes] = useState(editingTask?.notes || "");
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const payload = {
       title,
-      subjectId,
+      subjectId: subjectId || null,
       description,
       scheduledDate,
-      estimatedMinutes,
-      actualMinutes: actualMinutes === "" ? null : actualMinutes,
+      estimatedMinutes: Number(estimatedMinutes),
+      actualMinutes: actualMinutes === "" ? null : Number(actualMinutes),
       priority,
       notes,
     };
 
-    const result = validateTaskInput(payload, subjects);
+    const result = validateTaskInput(payload, subjects, {
+      allowUnassigned: true,
+    });
     if (!result.isValid) {
       setErrors(result.errors);
       return;
     }
 
-    onSave(payload);
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await onSave(payload);
+    } catch (err) {
+      setSubmitError(err?.message || "Unable to save task. Please try again.");
+      setSubmitting(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {submitError && (
+        <div className="rounded-xl border border-[#E5486D]/35 bg-[#E5486D]/10 px-3 py-2 text-xs text-[#C84B7F] dark:text-[#F7A6CA]">
+          {submitError}
+        </div>
+      )}
+
       {/* Title */}
       <div>
         <label
@@ -111,48 +130,45 @@ function TaskForm({
       {/* Subject & Scheduled Date */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label
-            htmlFor="task-subject"
-            className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
-          >
-            Subject <span className="text-[var(--accent-pink)]">*</span>
-          </label>
-          {subjects.length > 0 ? (
-            <select
-              id="task-subject"
-              value={subjectId}
-              onChange={(e) => {
-                setSubjectId(e.target.value);
-                if (errors.subjectId) {
-                  setErrors((prev) => ({ ...prev, subjectId: null }));
-                }
-              }}
-              className={`${FIELD_BASE_CLASS} px-3 ${
-                errors.subjectId
-                  ? "border-[#E5486D] dark:border-[#F08AB7]"
-                  : "border-[var(--border-subtle)]"
-              }`}
+          <div className="flex items-center justify-between mb-1.5">
+            <label
+              htmlFor="task-subject"
+              className="block text-xs font-semibold text-[var(--text-primary)]"
             >
-              <option value="">Select a subject</option>
-              {subjects.map((subject) => (
-                <option key={subject.id} value={subject.id}>
-                  {subject.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-secondary)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-              No subjects yet.{" "}
+              Subject
+            </label>
+            {subjects.length === 0 && (
               <Link
                 href="/subjects"
                 onClick={onCancel}
-                className="font-semibold text-[var(--accent-blue)] hover:underline"
+                className="text-[11px] font-medium text-[var(--accent-blue)] hover:underline"
               >
-                Create a subject first
+                + Manage subjects
               </Link>
-              .
-            </div>
-          )}
+            )}
+          </div>
+          <select
+            id="task-subject"
+            value={subjectId}
+            onChange={(e) => {
+              setSubjectId(e.target.value);
+              if (errors.subjectId) {
+                setErrors((prev) => ({ ...prev, subjectId: null }));
+              }
+            }}
+            className={`${FIELD_BASE_CLASS} px-3 ${
+              errors.subjectId
+                ? "border-[#E5486D] dark:border-[#F08AB7]"
+                : "border-[var(--border-subtle)]"
+            }`}
+          >
+            <option value="">No subject (Unassigned)</option>
+            {subjects.map((subject) => (
+              <option key={subject.id} value={subject.id}>
+                {subject.name}
+              </option>
+            ))}
+          </select>
           {errors.subjectId && (
             <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
               {errors.subjectId}
@@ -370,11 +386,17 @@ function TaskForm({
 
       {/* Actions */}
       <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" disabled={subjects.length === 0}>
-          {isEditing ? "Save Changes" : "Create Task"}
+        <Button type="submit" disabled={submitting}>
+          {submitting
+            ? isEditing
+              ? "Saving..."
+              : "Creating..."
+            : isEditing
+            ? "Save Changes"
+            : "Create Task"}
         </Button>
       </div>
     </form>
@@ -393,11 +415,11 @@ export function TaskModal() {
 
   const { isOpen, editingTask, defaultDate, defaultSubjectId } = taskModalState;
 
-  const handleSave = (payload) => {
+  const handleSave = async (payload) => {
     if (editingTask) {
-      updateTask(editingTask.id, payload);
+      await updateTask(editingTask.id, payload);
     } else {
-      createTask(payload);
+      await createTask(payload);
     }
     closeTaskModal();
   };

@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TaskPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum WeekStart {
+  MONDAY
+  SUNDAY
+}
+
+model Subject {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  color       String
+  icon        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tasks       Task[]
+
+  @@index([createdAt])
+}
+
+model Task {
+  id               String       @id @default(cuid())
+  title            String
+  description      String?
+  notes            String?
+  scheduledDate    DateTime     @db.Date
+  estimatedMinutes Int          @default(45)
+  actualMinutes    Int?
+  priority         TaskPriority @default(MEDIUM)
+  status           TaskStatus   @default(PENDING)
+  completedAt      DateTime?
+  subjectId        String?
+  subject          Subject?     @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([scheduledDate])
+  @@index([status])
+  @@index([subjectId])
+  @@index([completedAt])
+  @@index([scheduledDate, status])
+}
+
+model UserSettings {
+  id           String          @id @default("default")
+  dailyTarget  Int             @default(3)
+  theme        ThemePreference @default(SYSTEM)
+  timezone     String          @default("Asia/Kolkata")
+  weekStartsOn WeekStart       @default(MONDAY)
+  dateFormat   String          @default("MMM D, YYYY")
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model DailyActivity {
+  id                 String   @id @default(cuid())
+  activityDate       DateTime @unique @db.Date
+  completedTaskCount Int      @default(0)
+  targetTasks        Int      @default(3)
+  achieved           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([achieved, activityDate])
+}

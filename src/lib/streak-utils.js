@@ -20,31 +20,63 @@ export function getCompletedCountsByDate(tasks, timezone = DEFAULT_TIMEZONE) {
 
 /**
  * Calculates current streak, longest streak, total productive days, and today's goal progress.
- * Rules:
- * - Productive day: calendar day where completed tasks >= dailyTarget (based on completion date).
- * - Current day is not treated as missed before it ends: if today is not yet productive,
- *   streak continues from yesterday if yesterday was productive.
- * - Longest streak is preserved across full history.
+ * Uses persisted DailyActivity snapshots when provided so historical target changes do not
+ * rewrite past achievements, while falling back cleanly to live task counts if needed.
  */
 export function calculateStreakMetrics(
-  tasks,
+  tasks = [],
   todayKey,
   dailyTarget = DEFAULT_DAILY_TARGET,
-  timezone = DEFAULT_TIMEZONE
+  timezone = DEFAULT_TIMEZONE,
+  activities = null
 ) {
   const target = Math.max(1, Number(dailyTarget) || DEFAULT_DAILY_TARGET);
-  const completedCountsByDate = getCompletedCountsByDate(tasks, timezone);
+  const liveCounts = getCompletedCountsByDate(tasks, timezone);
 
+  const completedCountsByDate = new Map(liveCounts);
+  const targetByDate = new Map();
   const productiveDates = new Set();
-  for (const [dateKey, count] of completedCountsByDate.entries()) {
-    if (count >= target) {
-      productiveDates.add(dateKey);
+
+  if (Array.isArray(activities) && activities.length > 0) {
+    for (const row of activities) {
+      if (!row?.activityDate) continue;
+      // Preserve live completed count for today if already computed, or stored count
+      const count =
+        completedCountsByDate.get(row.activityDate) ??
+        Math.max(0, Number(row.completedTaskCount) || 0);
+      completedCountsByDate.set(row.activityDate, count);
+
+      const rowTarget =
+        row.activityDate === todayKey
+          ? target
+          : Math.max(1, Number(row.targetTasks) || target);
+      targetByDate.set(row.activityDate, rowTarget);
+
+      if (row.activityDate === todayKey ? count >= target : Boolean(row.achieved)) {
+        productiveDates.add(row.activityDate);
+      }
     }
+  } else {
+    for (const [dateKey, count] of completedCountsByDate.entries()) {
+      targetByDate.set(dateKey, target);
+      if (count >= target) {
+        productiveDates.add(dateKey);
+      }
+    }
+  }
+
+  // Ensure today's live completions evaluate against today's configured target
+  const completedToday = completedCountsByDate.get(todayKey) || 0;
+  targetByDate.set(todayKey, target);
+  if (completedToday >= target) {
+    productiveDates.add(todayKey);
+  } else {
+    productiveDates.delete(todayKey);
   }
 
   const totalProductiveDays = productiveDates.size;
 
-  // Current streak: start from today if productive, otherwise from yesterday
+  // Current streak: starts from today if productive, otherwise from yesterday (today not missed before it ends)
   let currentStreak = 0;
   const isTodayProductive = productiveDates.has(todayKey);
   let cursor = isTodayProductive ? todayKey : addDays(todayKey, -1);
@@ -72,7 +104,6 @@ export function calculateStreakMetrics(
     prevDate = dateKey;
   }
 
-  const completedToday = completedCountsByDate.get(todayKey) || 0;
   const remainingForGoal = Math.max(0, target - completedToday);
   const goalMet = completedToday >= target;
   const goalProgressPercent = Math.min(
@@ -92,5 +123,6 @@ export function calculateStreakMetrics(
     isTodayProductive,
     completedCountsByDate,
     productiveDates,
+    targetByDate,
   };
 }

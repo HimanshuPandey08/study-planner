@@ -19,14 +19,28 @@ import {
   saveThemePreference,
 } from "@/lib/theme-utils";
 
-const SERVER_THEME_SNAPSHOT = {
-  themePreference: THEME_MODES.SYSTEM,
-  systemTheme: THEME_MODES.LIGHT,
-  resolvedTheme: THEME_MODES.LIGHT,
-  isHydrated: false,
+const SERVER_SNAPSHOTS = {
+  [THEME_MODES.LIGHT]: {
+    themePreference: THEME_MODES.LIGHT,
+    systemTheme: THEME_MODES.LIGHT,
+    resolvedTheme: THEME_MODES.LIGHT,
+    isHydrated: false,
+  },
+  [THEME_MODES.DARK]: {
+    themePreference: THEME_MODES.DARK,
+    systemTheme: THEME_MODES.LIGHT,
+    resolvedTheme: THEME_MODES.DARK,
+    isHydrated: false,
+  },
+  [THEME_MODES.SYSTEM]: {
+    themePreference: THEME_MODES.SYSTEM,
+    systemTheme: THEME_MODES.LIGHT,
+    resolvedTheme: THEME_MODES.LIGHT,
+    isHydrated: false,
+  },
 };
 
-let clientThemeState = null;
+let clientSnapshot = null;
 const themeListeners = new Set();
 
 function emitThemeChange() {
@@ -42,37 +56,35 @@ function subscribeTheme(listener) {
   };
 }
 
-function getServerThemeSnapshot() {
-  return SERVER_THEME_SNAPSHOT;
+function normalizePreference(value) {
+  return isValidThemePreference(value) ? value : THEME_MODES.SYSTEM;
 }
 
-function getClientThemeSnapshot() {
-  if (!clientThemeState) {
-    const themePreference = readStoredThemePreference();
-    const systemTheme = getSystemResolvedTheme();
-    const resolvedTheme = resolveTheme(themePreference, systemTheme);
-    clientThemeState = {
-      themePreference,
-      systemTheme,
-      resolvedTheme,
-      isHydrated: true,
-    };
+function getServerSnapshotFor(initialTheme) {
+  return SERVER_SNAPSHOTS[normalizePreference(initialTheme)];
+}
+
+function getClientSnapshotFor(initialTheme) {
+  // Keep initial client hydration render identical to server HTML until useEffect reconciles
+  if (!clientSnapshot) {
+    return getServerSnapshotFor(initialTheme);
   }
-  return clientThemeState;
+  return clientSnapshot;
 }
 
-function setClientThemeSnapshot(nextPreference, nextSystemTheme, animate) {
-  const prev = getClientThemeSnapshot();
+function updateClientTheme(nextPreference, nextSystemTheme, animate) {
   const resolvedTheme = resolveTheme(nextPreference, nextSystemTheme);
   if (
-    prev.themePreference === nextPreference &&
-    prev.systemTheme === nextSystemTheme &&
-    prev.resolvedTheme === resolvedTheme
+    clientSnapshot &&
+    clientSnapshot.themePreference === nextPreference &&
+    clientSnapshot.systemTheme === nextSystemTheme &&
+    clientSnapshot.resolvedTheme === resolvedTheme &&
+    clientSnapshot.isHydrated
   ) {
     return;
   }
 
-  clientThemeState = {
+  clientSnapshot = {
     themePreference: nextPreference,
     systemTheme: nextSystemTheme,
     resolvedTheme,
@@ -84,19 +96,32 @@ function setClientThemeSnapshot(nextPreference, nextSystemTheme, animate) {
 
 const ThemeContext = createContext(null);
 
-export function ThemeProvider({ children }) {
+export function ThemeProvider({ children, initialTheme = null }) {
+  const getServerSnapshot = useCallback(
+    () => getServerSnapshotFor(initialTheme),
+    [initialTheme]
+  );
+
+  const getClientSnapshot = useCallback(
+    () => getClientSnapshotFor(initialTheme),
+    [initialTheme]
+  );
+
   const state = useSyncExternalStore(
     subscribeTheme,
-    getClientThemeSnapshot,
-    getServerThemeSnapshot
+    getClientSnapshot,
+    getServerSnapshot
   );
 
   useEffect(() => {
-    // Ensure DOM attributes stay synchronized after hydration
-    const current = getClientThemeSnapshot();
-    applyThemeToDocument(current.resolvedTheme, current.themePreference, {
-      animate: false,
-    });
+    // Reconcile persisted DB preference (source of truth) or localStorage fallback after hydration
+    const systemTheme = getSystemResolvedTheme();
+    const effectivePreference = isValidThemePreference(initialTheme)
+      ? initialTheme
+      : readStoredThemePreference();
+
+    saveThemePreference(effectivePreference);
+    updateClientTheme(effectivePreference, systemTheme, false);
 
     const mediaQuery =
       typeof window !== "undefined" && window.matchMedia
@@ -105,11 +130,12 @@ export function ThemeProvider({ children }) {
 
     const handleMediaChange = (e) => {
       const nextSystem = e.matches ? THEME_MODES.DARK : THEME_MODES.LIGHT;
-      const latest = getClientThemeSnapshot();
-      setClientThemeSnapshot(
-        latest.themePreference,
+      const currentPref =
+        clientSnapshot?.themePreference ?? effectivePreference;
+      updateClientTheme(
+        currentPref,
         nextSystem,
-        latest.themePreference === THEME_MODES.SYSTEM
+        currentPref === THEME_MODES.SYSTEM
       );
     };
 
@@ -118,7 +144,7 @@ export function ThemeProvider({ children }) {
       const nextPref = isValidThemePreference(e.newValue)
         ? e.newValue
         : readStoredThemePreference();
-      setClientThemeSnapshot(nextPref, getSystemResolvedTheme(), true);
+      updateClientTheme(nextPref, getSystemResolvedTheme(), true);
     };
 
     if (mediaQuery) {
@@ -141,12 +167,28 @@ export function ThemeProvider({ children }) {
       }
       window.removeEventListener("storage", handleStorage);
     };
+  }, [initialTheme]);
+
+  const syncThemeFromDatabase = useCallback((dbThemePreference) => {
+    if (!isValidThemePreference(dbThemePreference)) return;
+    saveThemePreference(dbThemePreference);
+    updateClientTheme(dbThemePreference, getSystemResolvedTheme(), false);
   }, []);
 
   const setTheme = useCallback((nextPreference) => {
     if (!isValidThemePreference(nextPreference)) return;
     saveThemePreference(nextPreference);
-    setClientThemeSnapshot(nextPreference, getSystemResolvedTheme(), true);
+    updateClientTheme(nextPreference, getSystemResolvedTheme(), true);
+
+    if (typeof window !== "undefined") {
+      fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: nextPreference }),
+      }).catch(() => {
+        // localStorage retains cache if network request fails
+      });
+    }
   }, []);
 
   const value = useMemo(
@@ -154,8 +196,9 @@ export function ThemeProvider({ children }) {
       ...state,
       isDark: state.resolvedTheme === THEME_MODES.DARK,
       setTheme,
+      syncThemeFromDatabase,
     }),
-    [state, setTheme]
+    [state, setTheme, syncThemeFromDatabase]
   );
 
   return (

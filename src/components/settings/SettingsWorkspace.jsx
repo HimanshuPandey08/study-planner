@@ -1,15 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Info, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
+import { Check, Info, Monitor, Moon, Sun } from "lucide-react";
 import { APP_INFO } from "@/lib/constants";
 import { THEME_MODES } from "@/lib/theme-utils";
 import { useTheme } from "@/context/ThemeProvider";
 import { useApp } from "@/context/AppProvider";
 import { Card, CardHeader } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
-import { Button } from "@/components/common/Button";
-import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { DailyGoalSettings } from "./DailyGoalSettings";
 import { PreferenceSettings } from "./PreferenceSettings";
 
@@ -44,18 +41,10 @@ const APPEARANCE_OPTIONS = [
 ];
 
 export function SettingsWorkspace() {
-  const {
-    settings,
-    todayKey,
-    streakMetrics,
-    updateSettings,
-    resetSampleData,
-  } = useApp();
+  const { settings, todayKey, streakMetrics, updateSettings } = useApp();
 
   const { themePreference, resolvedTheme, systemTheme, isHydrated, setTheme } =
     useTheme();
-
-  const [resetDialogOpen, setResetDialogOpen] = useState(false);
 
   const isDark = resolvedTheme === THEME_MODES.DARK;
   const activeStatusLabel = !isHydrated
@@ -66,25 +55,31 @@ export function SettingsWorkspace() {
     ? "Dark Mode Active"
     : "Light Mode Active";
 
+  const handleSaveSetting = (partial) => {
+    updateSettings(partial).catch(() => {
+      // AppProvider error banner surfaces persistence failure
+    });
+  };
+
   return (
     <div className="max-w-4xl space-y-6">
       <DailyGoalSettings
         dailyTarget={settings.dailyTarget}
         streakMetrics={streakMetrics}
-        onChangeTarget={(dailyTarget) => updateSettings({ dailyTarget })}
+        onChangeTarget={(dailyTarget) => handleSaveSetting({ dailyTarget })}
       />
 
       <PreferenceSettings
         settings={settings}
         todayKey={todayKey}
-        onUpdate={updateSettings}
+        onUpdate={handleSaveSetting}
       />
 
       {/* Appearance */}
       <Card>
         <CardHeader
           title="Appearance"
-          subtitle="Choose Light, Dark, or follow your System color preference (saved automatically)"
+          subtitle="Choose Light, Dark, or follow your System color preference (synced with database)"
           action={
             <Badge className="bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/25">
               {isDark ? (
@@ -106,7 +101,7 @@ export function SettingsWorkspace() {
             const Icon = option.icon;
             const selected = themePreference === option.value;
             const desc =
-              option.value === THEME_MODES.SYSTEM
+              option.value === THEME_MODES.SYSTEM && isHydrated
                 ? `Matches OS (currently ${
                     systemTheme === THEME_MODES.DARK ? "Dark" : "Light"
                   }).`
@@ -169,56 +164,29 @@ export function SettingsWorkspace() {
       <Card>
         <CardHeader
           title="About"
-          subtitle="Application and prototype environment details"
+          subtitle="Application and database persistence details"
         />
 
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[var(--accent-indigo)]/12 text-[var(--accent-indigo)] flex items-center justify-center shrink-0">
-              <Info className="h-5 w-5" />
-            </div>
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  {APP_INFO.name}
-                </h3>
-                <Badge>v{APP_INFO.version}</Badge>
-              </div>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xl">
-                {APP_INFO.description}
-              </p>
-              <p className="text-[11px] text-[var(--text-muted)]">
-                {APP_INFO.phase} • Theme preference persists in localStorage;
-                tasks and subjects are stored in-memory for this session.
-              </p>
-            </div>
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-xl bg-[var(--accent-indigo)]/12 text-[var(--accent-indigo)] flex items-center justify-center shrink-0">
+            <Info className="h-5 w-5" />
           </div>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setResetDialogOpen(true)}
-            className="shrink-0 self-start"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Sample Data
-          </Button>
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                {APP_INFO.name}
+              </h3>
+              <Badge>v{APP_INFO.version}</Badge>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-xl">
+              {APP_INFO.description}
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Phase 3 — Neon PostgreSQL + Prisma 7 persistence active.
+            </p>
+          </div>
         </div>
       </Card>
-
-      <ConfirmDialog
-        isOpen={resetDialogOpen}
-        onClose={() => setResetDialogOpen(false)}
-        onConfirm={() => {
-          resetSampleData();
-          setResetDialogOpen(false);
-        }}
-        title="Reset sample data"
-        message="This will restore the initial sample tasks, subjects, and default settings for this session. Any unsaved changes you made will be replaced."
-        confirmLabel="Reset Data"
-        cancelLabel="Cancel"
-        variant="danger"
-      />
     </div>
   );
 }

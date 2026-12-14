@@ -13,6 +13,7 @@ import {
   toDateKeyInTimezone,
 } from "./date-utils.js";
 import { getCompletedCountsByDate } from "./streak-utils.js";
+import { isTaskOverdue } from "./task-utils.js";
 
 const MONTH_ABBR = [
   "Jan",
@@ -50,9 +51,24 @@ export function computeAnalyticsData({
   range = "30d",
   dailyTarget = DEFAULT_DAILY_TARGET,
   timezone = DEFAULT_TIMEZONE,
+  activities = null,
 }) {
   const target = Math.max(1, Number(dailyTarget) || DEFAULT_DAILY_TARGET);
   const cutoffKey = getRangeCutoffDateKey(todayKey, range);
+
+  const totalTasksCreated = tasks.length;
+  const totalPendingTasks = tasks.filter(
+    (t) => t.status === TASK_STATUS.PENDING
+  ).length;
+  const totalOverdueTasks = tasks.filter((t) =>
+    isTaskOverdue(t, todayKey)
+  ).length;
+
+  const activityByDate = new Map(
+    Array.isArray(activities)
+      ? activities.map((a) => [a.activityDate, a])
+      : []
+  );
 
   // Tasks relevant to completion rate: scheduled up to today (and within cutoff if set)
   const scopedScheduledTasks = tasks.filter((t) => {
@@ -92,8 +108,16 @@ export function computeAnalyticsData({
 
   let productiveDays = 0;
   let tasksOnProductiveDays = 0;
-  for (const [, count] of completedCountsInRange.entries()) {
-    if (count >= target) {
+  for (const [dateKey, count] of completedCountsInRange.entries()) {
+    const storedActivity = activityByDate.get(dateKey);
+    const dayAchieved =
+      dateKey === todayKey
+        ? count >= target
+        : storedActivity
+        ? Boolean(storedActivity.achieved)
+        : count >= target;
+
+    if (dayAchieved) {
       productiveDays += 1;
       tasksOnProductiveDays += count;
     }
@@ -112,7 +136,7 @@ export function computeAnalyticsData({
       ? Math.round((scopedCompletedCount / scopedScheduledTasks.length) * 100)
       : 0;
 
-  // 1. Weekly completed tasks (last 7 days ending today, or current range days up to 7)
+  // Weekly series within selected range
   const weeklySeries = Array.from({ length: 7 }, (_, i) => {
     const dateKey = addDays(todayKey, -(6 - i));
     return {
@@ -124,8 +148,7 @@ export function computeAnalyticsData({
     };
   });
 
-  // Note: for 7d range, weeklySeries uses completedCountsInRange; for broader ranges too,
-  // let's make sure weekly chart always shows the last 7 days accurately from all completed tasks
+  // Always-accurate last 7 days series for Dashboard & Weekly bar chart
   const allCompletedCounts = getCompletedCountsByDate(tasks, timezone);
   const allMinutesByDate = new Map();
   for (const task of tasks) {
@@ -149,7 +172,7 @@ export function computeAnalyticsData({
     };
   });
 
-  // 2. Monthly completed tasks chart (last 6 months or scoped months)
+  // Monthly completed tasks chart
   const monthBucketsMap = new Map();
   const todayParsed = parseDateKey(todayKey);
   const monthCount = range === "7d" || range === "30d" ? 6 : 12;
@@ -181,7 +204,7 @@ export function computeAnalyticsData({
   }
   const monthlySeries = Array.from(monthBucketsMap.values());
 
-  // 3. Subject-wise study distribution (in selected range)
+  // Subject-wise study distribution (handles unassigned tasks gracefully)
   const subjectStatsMap = new Map(
     subjects.map((s) => [
       s.id,
@@ -195,15 +218,33 @@ export function computeAnalyticsData({
     ])
   );
 
+  let unassignedEntry = null;
   for (const task of completedInRange) {
-    const entry = subjectStatsMap.get(task.subjectId);
+    const entry = task.subjectId ? subjectStatsMap.get(task.subjectId) : null;
     if (entry) {
       entry.completedCount += 1;
       entry.minutes += getTaskStudyMinutes(task);
+    } else {
+      if (!unassignedEntry) {
+        unassignedEntry = {
+          subjectId: "__unassigned__",
+          name: "Unassigned",
+          color: "#94A3B8",
+          completedCount: 0,
+          minutes: 0,
+        };
+      }
+      unassignedEntry.completedCount += 1;
+      unassignedEntry.minutes += getTaskStudyMinutes(task);
     }
   }
 
-  const subjectDistribution = Array.from(subjectStatsMap.values())
+  const allSubjectRows = Array.from(subjectStatsMap.values());
+  if (unassignedEntry) {
+    allSubjectRows.push(unassignedEntry);
+  }
+
+  const subjectDistribution = allSubjectRows
     .map((item) => ({
       ...item,
       hours: Number((item.minutes / 60).toFixed(1)),
@@ -214,7 +255,7 @@ export function computeAnalyticsData({
     }))
     .sort((a, b) => b.minutes - a.minutes || b.completedCount - a.completedCount);
 
-  // 4. Study duration trend (adapts granularity cleanly to selected range)
+  // Study duration trend
   let durationTrend = [];
   if (range === "7d") {
     durationTrend = weeklySeries.map((d) => ({
@@ -224,7 +265,6 @@ export function computeAnalyticsData({
       hours: Number((d.minutes / 60).toFixed(2)),
     }));
   } else if (range === "30d") {
-    // 10 buckets of 3 days or 15 buckets of 2 days -> let's use 10 3-day buckets
     durationTrend = Array.from({ length: 10 }, (_, idx) => {
       const start = addDays(todayKey, -29 + idx * 3);
       let mins = 0;
@@ -244,7 +284,6 @@ export function computeAnalyticsData({
       };
     });
   } else if (range === "90d") {
-    // Weekly buckets over 90 days (~13 weeks)
     durationTrend = Array.from({ length: 13 }, (_, idx) => {
       const start = addDays(todayKey, -90 + idx * 7);
       let mins = 0;
@@ -262,7 +301,6 @@ export function computeAnalyticsData({
       };
     });
   } else {
-    // All time: monthly duration trend
     durationTrend = monthlySeries.map((m) => ({
       label: m.label,
       fullLabel: m.monthKey,
@@ -272,6 +310,9 @@ export function computeAnalyticsData({
   }
 
   return {
+    totalTasksCreated,
+    totalPendingTasks,
+    totalOverdueTasks,
     totalCompletedTasks,
     totalStudyMinutes,
     totalStudyHours,
@@ -288,6 +329,7 @@ export function computeAnalyticsData({
 
 /**
  * Generates a ~12-month GitHub-style activity heatmap aligned to week columns.
+ * Uses persisted DailyActivity snapshots when available for historical target accuracy.
  */
 export function buildActivityHeatmap({
   tasks,
@@ -295,11 +337,16 @@ export function buildActivityHeatmap({
   dailyTarget = DEFAULT_DAILY_TARGET,
   timezone = DEFAULT_TIMEZONE,
   startOfWeek = "MONDAY",
+  activities = null,
 }) {
   const target = Math.max(1, Number(dailyTarget) || DEFAULT_DAILY_TARGET);
   const countsByDate = getCompletedCountsByDate(tasks, timezone);
+  const activityByDate = new Map(
+    Array.isArray(activities)
+      ? activities.map((a) => [a.activityDate, a])
+      : []
+  );
 
-  // Start ~52 weeks before the current week's start
   const currentWeekStart = getWeekStartDateKey(todayKey, startOfWeek);
   const firstCellDate = addDays(currentWeekStart, -51 * 7);
 
@@ -323,13 +370,28 @@ export function buildActivityHeatmap({
     for (let d = 0; d < 7; d += 1) {
       const dateKey = addDays(weekStart, d);
       const isFuture = dateKey > todayKey;
-      const count = isFuture ? 0 : countsByDate.get(dateKey) || 0;
+      const stored = activityByDate.get(dateKey);
+      const count = isFuture
+        ? 0
+        : countsByDate.get(dateKey) ?? stored?.completedTaskCount ?? 0;
+
+      const dayTarget =
+        dateKey === todayKey
+          ? target
+          : Math.max(1, Number(stored?.targetTasks) || target);
+      const isProductive =
+        !isFuture &&
+        (dateKey === todayKey
+          ? count >= target
+          : stored
+          ? Boolean(stored.achieved)
+          : count >= target);
 
       let level = 0;
       if (!isFuture && count > 0) {
-        if (count >= target + 1) level = 4;
-        else if (count >= target) level = 3;
-        else if (count >= Math.max(2, Math.ceil(target * 0.6))) level = 2;
+        if (isProductive && count >= dayTarget + 1) level = 4;
+        else if (isProductive) level = 3;
+        else if (count >= Math.max(2, Math.ceil(dayTarget * 0.6))) level = 2;
         else level = 1;
       }
 
@@ -339,7 +401,7 @@ export function buildActivityHeatmap({
         level,
         isFuture,
         isToday: dateKey === todayKey,
-        isProductive: !isFuture && count >= target,
+        isProductive,
       });
     }
     weeks.push(days);

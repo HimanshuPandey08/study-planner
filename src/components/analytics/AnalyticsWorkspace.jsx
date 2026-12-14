@@ -10,7 +10,8 @@ import { StatisticsCards } from "./StatisticsCards";
 import { ProductivityCharts } from "./ProductivityCharts";
 
 export function AnalyticsWorkspace() {
-  const { tasks, subjects, todayKey, settings, streakMetrics } = useApp();
+  const { tasks, subjects, activities, todayKey, settings, streakMetrics } =
+    useApp();
   const [range, setRange] = useState("30d");
 
   const activeRangeMeta =
@@ -25,8 +26,17 @@ export function AnalyticsWorkspace() {
         range,
         dailyTarget: settings.dailyTarget,
         timezone: settings.timezone,
+        activities,
       }),
-    [tasks, subjects, todayKey, range, settings.dailyTarget, settings.timezone]
+    [
+      tasks,
+      subjects,
+      todayKey,
+      range,
+      settings.dailyTarget,
+      settings.timezone,
+      activities,
+    ]
   );
 
   return (
@@ -78,6 +88,7 @@ export function AnalyticsWorkspace() {
 
       <ActivityHeatmap
         tasks={tasks}
+        activities={activities}
         todayKey={todayKey}
         dailyTarget={settings.dailyTarget}
         timezone={settings.timezone}

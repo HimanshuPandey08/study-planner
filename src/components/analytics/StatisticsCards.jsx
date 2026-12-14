@@ -13,7 +13,7 @@ export function StatisticsCards({ analytics, rangeLabel }) {
     {
       label: "Completed Tasks",
       value: analytics.totalCompletedTasks,
-      subtext: `In ${rangeLabel.toLowerCase()}`,
+      subtext: `Of ${analytics.totalTasksCreated} total (${analytics.totalPendingTasks} pending)`,
       icon: CheckCircle2,
       bg: "bg-[var(--accent-blue)]/12",
       color: "text-[var(--accent-blue)]",
@@ -45,7 +45,12 @@ export function StatisticsCards({ analytics, rangeLabel }) {
     {
       label: "Completion Rate",
       value: `${analytics.completionRate}%`,
-      subtext: "Of scheduled tasks to date",
+      subtext:
+        analytics.totalOverdueTasks > 0
+          ? `${analytics.totalOverdueTasks} overdue task${
+              analytics.totalOverdueTasks === 1 ? "" : "s"
+            }`
+          : "No overdue tasks",
       icon: Percent,
       bg: "bg-[var(--accent-pink)]/12",
       color: "text-[var(--accent-pink-text)]",

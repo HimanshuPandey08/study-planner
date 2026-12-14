@@ -86,11 +86,11 @@ export function SubjectsWorkspace() {
     setSubjectModalOpen(true);
   };
 
-  const handleSaveSubject = (payload) => {
+  const handleSaveSubject = async (payload) => {
     if (editingSubject) {
-      updateSubject(editingSubject.id, payload);
+      await updateSubject(editingSubject.id, payload);
     } else {
-      const created = createSubject(payload);
+      const created = await createSubject(payload);
       setSelectedSubjectId(created.id);
     }
   };
@@ -201,8 +201,8 @@ export function SubjectsWorkspace() {
         otherSubjects={subjects.filter((s) => s.id !== deletingSubject?.id)}
         isOpen={Boolean(deletingSubject)}
         onClose={() => setDeletingSubject(null)}
-        onConfirm={(subjectId, reassignId) => {
-          const res = deleteSubject(subjectId, reassignId);
+        onConfirm={async (subjectId, reassignId, mode) => {
+          const res = await deleteSubject(subjectId, reassignId, mode);
           if (res.ok && selectedSubjectId === subjectId) {
             setSelectedSubjectId(reassignId || null);
           }
@@ -214,9 +214,9 @@ export function SubjectsWorkspace() {
         task={deletingTask}
         isOpen={Boolean(deletingTask)}
         onClose={() => setDeletingTask(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deletingTask) {
-            deleteTask(deletingTask.id);
+            await deleteTask(deletingTask.id);
             setDeletingTask(null);
           }
         }}

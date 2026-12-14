@@ -4,12 +4,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import {
   DEFAULT_ANCHOR_DATE,
+  DEFAULT_DAILY_TARGET,
   DEFAULT_TIMEZONE,
   TASK_STATUS,
 } from "@/lib/constants";
@@ -18,84 +20,180 @@ import {
   getTodayDateKey,
   isValidDateKey,
 } from "@/lib/date-utils";
-import { createInitialAppState } from "@/lib/mock-data";
 import { calculateStreakMetrics } from "@/lib/streak-utils";
 import { getDashboardStats } from "@/lib/task-utils";
+import { useTheme } from "@/context/ThemeProvider";
 
-const SERVER_SNAPSHOT = {
-  ...createInitialAppState(DEFAULT_ANCHOR_DATE),
-  todayKey: DEFAULT_ANCHOR_DATE,
-  currentHour: 12,
-  selectedPlannerDate: DEFAULT_ANCHOR_DATE,
-  isHydrated: false,
+const DEFAULT_SETTINGS = {
+  id: "default",
+  dailyTarget: DEFAULT_DAILY_TARGET,
+  theme: "SYSTEM",
+  timezone: DEFAULT_TIMEZONE,
+  weekStartsOn: "MONDAY",
+  startOfWeek: "MONDAY",
+  dateFormat: "MMM D, YYYY",
 };
 
-let clientState = null;
-const listeners = new Set();
+async function apiRequest(url, options = {}) {
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
 
-function emitChange() {
-  for (const listener of listeners) {
-    listener();
+  let payload = null;
+  try {
+    payload = await res.json();
+  } catch {
+    payload = null;
   }
-}
 
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function getServerSnapshot() {
-  return SERVER_SNAPSHOT;
-}
-
-function getClientSnapshot() {
-  if (!clientState) {
-    const todayKey = getTodayDateKey(DEFAULT_TIMEZONE) || DEFAULT_ANCHOR_DATE;
-    const currentHour = getCurrentHour(DEFAULT_TIMEZONE);
-    clientState = {
-      ...createInitialAppState(todayKey),
-      todayKey,
-      currentHour,
-      selectedPlannerDate: todayKey,
-      isHydrated: true,
-    };
+  if (!res.ok) {
+    const message = payload?.error || `Request failed (${res.status})`;
+    const err = new Error(message);
+    err.status = res.status;
+    err.details = payload?.details;
+    throw err;
   }
-  return clientState;
-}
 
-function updateClientState(updater) {
-  const prev = getClientSnapshot();
-  clientState = updater(prev);
-  emitChange();
-}
-
-function generateId(prefix) {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
-  }
-  return `${prefix}-${Date.now().toString(36)}-${Math.random()
-    .toString(36)
-    .slice(2, 6)}`;
+  return payload;
 }
 
 const AppContext = createContext(null);
 
-export function AppProvider({ children }) {
-  const state = useSyncExternalStore(
-    subscribe,
-    getClientSnapshot,
-    getServerSnapshot
-  );
+export function AppProvider({
+  children,
+  initialData = null,
+  initialError = null,
+}) {
+  const { syncThemeFromDatabase } = useTheme();
 
-  // Shared modal state for Task creation / editing (accessible from Header & pages)
+  const initialSettings = initialData?.settings || DEFAULT_SETTINGS;
+  const initialToday =
+    initialData?.todayKey ||
+    getTodayDateKey(initialSettings.timezone) ||
+    DEFAULT_ANCHOR_DATE;
+
+  const [subjects, setSubjects] = useState(initialData?.subjects || []);
+  const [tasks, setTasks] = useState(initialData?.tasks || []);
+  const [settings, setSettings] = useState(initialSettings);
+  const [activities, setActivities] = useState(initialData?.activities || []);
+  const [todayKey, setTodayKey] = useState(initialToday);
+  const [currentHour, setCurrentHour] = useState(() =>
+    getCurrentHour(initialSettings.timezone)
+  );
+  const [selectedPlannerDate, setSelectedPlannerDateState] =
+    useState(initialToday);
+  const [isLoading, setIsLoading] = useState(!initialData && !initialError);
+  const [isMutating, setIsMutating] = useState(false);
+  const [error, setError] = useState(initialError);
+  const [toasts, setToasts] = useState([]);
+  const toastTimersRef = useRef(new Map());
+  const pendingToggleIdsRef = useRef(new Set());
+
   const [taskModalState, setTaskModalState] = useState({
     isOpen: false,
     editingTask: null,
     defaultDate: null,
     defaultSubjectId: null,
   });
+
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      for (const timerId of timers.values()) {
+        window.clearTimeout(timerId);
+      }
+      timers.clear();
+    };
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    const timerId = toastTimersRef.current.get(id);
+    if (timerId) {
+      window.clearTimeout(timerId);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const notify = useCallback(
+    (message, type = "success") => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
+      const timerId = window.setTimeout(() => {
+        toastTimersRef.current.delete(id);
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 3600);
+      toastTimersRef.current.set(id, timerId);
+    },
+    []
+  );
+
+  const applyBootstrapPayload = useCallback(
+    (data) => {
+      const nextSettings = data.settings || DEFAULT_SETTINGS;
+      const nextToday =
+        data.todayKey ||
+        getTodayDateKey(nextSettings.timezone) ||
+        DEFAULT_ANCHOR_DATE;
+
+      setSubjects(data.subjects || []);
+      setTasks(data.tasks || []);
+      setSettings(nextSettings);
+      setActivities(data.activities || []);
+      setTodayKey(nextToday);
+      setCurrentHour(getCurrentHour(nextSettings.timezone));
+      setSelectedPlannerDateState((prev) => prev || nextToday);
+      if (nextSettings.theme) {
+        syncThemeFromDatabase(nextSettings.theme);
+      }
+      setError(null);
+    },
+    [syncThemeFromDatabase]
+  );
+
+  const reloadData = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await apiRequest("/api/bootstrap");
+      applyBootstrapPayload(data);
+      return data;
+    } catch (err) {
+      setError(err.message || "Unable to connect to the database.");
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [applyBootstrapPayload]);
+
+  // Fallback client load only if rendered without SSR initialData/initialError
+  useEffect(() => {
+    if (initialData || initialError) return undefined;
+    let cancelled = false;
+
+    apiRequest("/api/bootstrap")
+      .then((data) => {
+        if (!cancelled) applyBootstrapPayload(data);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err.message || "Unable to connect to the database.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialData, initialError, applyBootstrapPayload]);
+
+  const clearError = useCallback(() => setError(null), []);
 
   const openTaskModal = useCallback(
     ({ task = null, defaultDate = null, defaultSubjectId = null } = {}) => {
@@ -119,280 +217,354 @@ export function AppProvider({ children }) {
   }, []);
 
   // --- Task Actions ---
-  const createTask = useCallback((input) => {
-    const now = new Date().toISOString();
-    const newTask = {
-      id: generateId("task"),
-      title: input.title.trim(),
-      subjectId: input.subjectId,
-      description: (input.description || "").trim(),
-      scheduledDate: input.scheduledDate,
-      estimatedMinutes: Number(input.estimatedMinutes),
-      actualMinutes:
-        input.actualMinutes !== undefined &&
-        input.actualMinutes !== null &&
-        input.actualMinutes !== ""
-          ? Number(input.actualMinutes)
-          : null,
-      priority: input.priority,
-      status: TASK_STATUS.PENDING,
-      notes: (input.notes || "").trim(),
-      completedAt: null,
-      createdAt: now,
-      updatedAt: now,
-    };
+  const createTask = useCallback(
+    async (input) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest("/api/tasks", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+        setTasks((prev) => [payload.task, ...prev]);
+        notify("Task created and scheduled.");
+        return payload.task;
+      } catch (err) {
+        const msg = err.message || "Failed to create task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
 
-    updateClientState((prev) => ({
-      ...prev,
-      tasks: [newTask, ...prev.tasks],
-    }));
-
-    return newTask;
-  }, []);
-
-  const updateTask = useCallback((taskId, updates) => {
-    const now = new Date().toISOString();
-    updateClientState((prev) => ({
-      ...prev,
-      tasks: prev.tasks.map((task) => {
-        if (task.id !== taskId) return task;
-        const nextStatus = updates.status ?? task.status;
-        let nextCompletedAt = task.completedAt;
-        if (
-          nextStatus === TASK_STATUS.COMPLETED &&
-          task.status !== TASK_STATUS.COMPLETED
-        ) {
-          nextCompletedAt = now;
-        } else if (nextStatus === TASK_STATUS.PENDING) {
-          nextCompletedAt = null;
+  const updateTask = useCallback(
+    async (taskId, updates) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/tasks/${taskId}`, {
+          method: "PATCH",
+          body: JSON.stringify(updates),
+        });
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? payload.task : t))
+        );
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
         }
+        notify("Task updated.");
+        return payload.task;
+      } catch (err) {
+        const msg = err.message || "Failed to update task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
 
-        return {
-          ...task,
-          ...updates,
-          title:
-            updates.title !== undefined ? updates.title.trim() : task.title,
-          description:
-            updates.description !== undefined
-              ? updates.description.trim()
-              : task.description,
-          notes:
-            updates.notes !== undefined ? updates.notes.trim() : task.notes,
-          estimatedMinutes:
-            updates.estimatedMinutes !== undefined
-              ? Number(updates.estimatedMinutes)
-              : task.estimatedMinutes,
-          actualMinutes:
-            updates.actualMinutes === "" || updates.actualMinutes === undefined
-              ? task.actualMinutes
-              : updates.actualMinutes === null
-              ? null
-              : Number(updates.actualMinutes),
-          status: nextStatus,
-          completedAt: nextCompletedAt,
-          updatedAt: now,
-        };
-      }),
-    }));
-  }, []);
+  const toggleTaskStatus = useCallback(
+    async (taskId) => {
+      if (pendingToggleIdsRef.current.has(taskId)) return null;
+      const existing = tasks.find((t) => t.id === taskId);
+      if (!existing) return null;
 
-  const toggleTaskStatus = useCallback((taskId) => {
-    const now = new Date().toISOString();
-    updateClientState((prev) => ({
-      ...prev,
-      tasks: prev.tasks.map((task) => {
-        if (task.id !== taskId) return task;
-        const completing = task.status !== TASK_STATUS.COMPLETED;
-        return {
-          ...task,
-          status: completing ? TASK_STATUS.COMPLETED : TASK_STATUS.PENDING,
-          completedAt: completing ? now : null,
-          actualMinutes: completing
-            ? task.actualMinutes ?? task.estimatedMinutes
-            : task.actualMinutes,
-          updatedAt: now,
-        };
-      }),
-    }));
-  }, []);
+      pendingToggleIdsRef.current.add(taskId);
+      const completing = existing.status !== TASK_STATUS.COMPLETED;
+      const nextStatus = completing
+        ? TASK_STATUS.COMPLETED
+        : TASK_STATUS.PENDING;
+      const nowIso = new Date().toISOString();
 
-  const deleteTask = useCallback((taskId) => {
-    updateClientState((prev) => ({
-      ...prev,
-      tasks: prev.tasks.filter((task) => task.id !== taskId),
-    }));
-  }, []);
+      const snapshotTasks = tasks;
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                status: nextStatus,
+                completedAt: completing ? nowIso : null,
+                actualMinutes: completing
+                  ? t.actualMinutes ?? t.estimatedMinutes
+                  : t.actualMinutes,
+                updatedAt: nowIso,
+              }
+            : t
+        )
+      );
+      setError(null);
 
-  const rescheduleTask = useCallback((taskId, newDateKey) => {
-    if (!isValidDateKey(newDateKey)) return;
-    const now = new Date().toISOString();
-    updateClientState((prev) => ({
-      ...prev,
-      tasks: prev.tasks.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              scheduledDate: newDateKey,
-              updatedAt: now,
-            }
-          : task
-      ),
-    }));
-  }, []);
+      try {
+        const payload = await apiRequest(`/api/tasks/${taskId}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            status: nextStatus,
+            ...(completing ? { completedAt: nowIso } : {}),
+          }),
+        });
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? payload.task : t))
+        );
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        notify(
+          completing ? "Task marked completed." : "Task reopened as pending."
+        );
+        return payload.task;
+      } catch (err) {
+        setTasks(snapshotTasks);
+        const msg = err.message || "Failed to update task completion.";
+        setError(msg);
+        notify(msg, "error");
+        return null;
+      } finally {
+        pendingToggleIdsRef.current.delete(taskId);
+      }
+    },
+    [tasks, notify]
+  );
+
+  const deleteTask = useCallback(
+    async (taskId) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/tasks/${taskId}`, {
+          method: "DELETE",
+        });
+        setTasks((prev) => prev.filter((t) => t.id !== taskId));
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        notify("Task deleted.");
+        return true;
+      } catch (err) {
+        const msg = err.message || "Failed to delete task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const rescheduleTask = useCallback(
+    async (taskId, newDateKey) => {
+      if (!isValidDateKey(newDateKey)) {
+        throw new Error("Invalid scheduled date.");
+      }
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/tasks/${taskId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ scheduledDate: newDateKey }),
+        });
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? payload.task : t))
+        );
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        notify("Task rescheduled.");
+        return payload.task;
+      } catch (err) {
+        const msg = err.message || "Failed to reschedule task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
 
   // --- Subject Actions ---
-  const createSubject = useCallback((input) => {
-    const now = new Date().toISOString();
-    const newSubject = {
-      id: generateId("subj"),
-      name: input.name.trim(),
-      description: (input.description || "").trim(),
-      color: input.color,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    updateClientState((prev) => ({
-      ...prev,
-      subjects: [...prev.subjects, newSubject],
-    }));
-
-    return newSubject;
-  }, []);
-
-  const updateSubject = useCallback((subjectId, updates) => {
-    const now = new Date().toISOString();
-    updateClientState((prev) => ({
-      ...prev,
-      subjects: prev.subjects.map((subject) =>
-        subject.id === subjectId
-          ? {
-              ...subject,
-              ...updates,
-              name:
-                updates.name !== undefined
-                  ? updates.name.trim()
-                  : subject.name,
-              description:
-                updates.description !== undefined
-                  ? updates.description.trim()
-                  : subject.description,
-              updatedAt: now,
-            }
-          : subject
-      ),
-    }));
-  }, []);
-
-  const deleteSubject = useCallback((subjectId, reassignToSubjectId = null) => {
-    const prev = getClientSnapshot();
-    const associatedTasks = prev.tasks.filter((t) => t.subjectId === subjectId);
-
-    if (associatedTasks.length > 0) {
-      const validTarget =
-        reassignToSubjectId &&
-        reassignToSubjectId !== subjectId &&
-        prev.subjects.some((s) => s.id === reassignToSubjectId);
-
-      if (!validTarget) {
-        return {
-          ok: false,
-          error:
-            "This subject still has associated tasks. Reassign those tasks to another subject first.",
-        };
+  const createSubject = useCallback(
+    async (input) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest("/api/subjects", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+        setSubjects((prev) => [...prev, payload.subject]);
+        notify("Subject created.");
+        return payload.subject;
+      } catch (err) {
+        const msg = err.message || "Failed to create subject.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
       }
-    }
+    },
+    [notify]
+  );
 
-    const now = new Date().toISOString();
-    updateClientState((curr) => ({
-      ...curr,
-      tasks:
-        associatedTasks.length > 0 && reassignToSubjectId
-          ? curr.tasks.map((t) =>
-              t.subjectId === subjectId
-                ? { ...t, subjectId: reassignToSubjectId, updatedAt: now }
-                : t
-            )
-          : curr.tasks,
-      subjects: curr.subjects.filter((s) => s.id !== subjectId),
-    }));
+  const updateSubject = useCallback(
+    async (subjectId, updates) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/subjects/${subjectId}`, {
+          method: "PATCH",
+          body: JSON.stringify(updates),
+        });
+        setSubjects((prev) =>
+          prev.map((s) => (s.id === subjectId ? payload.subject : s))
+        );
+        notify("Subject updated.");
+        return payload.subject;
+      } catch (err) {
+        const msg = err.message || "Failed to update subject.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
 
-    return { ok: true };
-  }, []);
+  const deleteSubject = useCallback(
+    async (subjectId, reassignToSubjectId = null, mode = null) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const body = {};
+        if (reassignToSubjectId) {
+          body.reassignToSubjectId = reassignToSubjectId;
+          body.mode = "reassign";
+        } else if (mode === "unassign") {
+          body.mode = "unassign";
+        }
+
+        const payload = await apiRequest(`/api/subjects/${subjectId}`, {
+          method: "DELETE",
+          body: JSON.stringify(body),
+        });
+
+        setSubjects((prev) => prev.filter((s) => s.id !== subjectId));
+        setTasks((prev) =>
+          prev.map((t) =>
+            t.subjectId === subjectId
+              ? { ...t, subjectId: payload.reassignedToSubjectId ?? null }
+              : t
+          )
+        );
+        notify("Subject deleted.");
+        return { ok: true, ...payload };
+      } catch (err) {
+        const msg = err.message || "Failed to delete subject.";
+        setError(msg);
+        notify(msg, "error");
+        return { ok: false, error: msg };
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
 
   // --- Settings & Planner Navigation ---
-  const updateSettings = useCallback((partialSettings) => {
-    updateClientState((prev) => {
-      const nextSettings = {
-        ...prev.settings,
-        ...partialSettings,
-      };
-      const nextTimezone = nextSettings.timezone || DEFAULT_TIMEZONE;
-      const nextTodayKey = getTodayDateKey(nextTimezone) || prev.todayKey;
-      const nextHour = getCurrentHour(nextTimezone);
-      return {
-        ...prev,
-        settings: nextSettings,
-        todayKey: nextTodayKey,
-        currentHour: nextHour,
-      };
-    });
-  }, []);
+  const updateSettings = useCallback(
+    async (partialSettings) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest("/api/settings", {
+          method: "PATCH",
+          body: JSON.stringify(partialSettings),
+        });
+        const nextSettings = payload.settings;
+        setSettings(nextSettings);
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        const nextToday = getTodayDateKey(nextSettings.timezone);
+        if (nextToday) {
+          setTodayKey(nextToday);
+        }
+        setCurrentHour(getCurrentHour(nextSettings.timezone));
+        if (partialSettings.theme && nextSettings.theme) {
+          syncThemeFromDatabase(nextSettings.theme);
+        }
+        notify("Preferences saved.");
+        return nextSettings;
+      } catch (err) {
+        const msg = err.message || "Failed to save settings.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [syncThemeFromDatabase, notify]
+  );
 
   const setSelectedPlannerDate = useCallback((dateKey) => {
     if (!isValidDateKey(dateKey)) return;
-    updateClientState((prev) => ({
-      ...prev,
-      selectedPlannerDate: dateKey,
-    }));
+    setSelectedPlannerDateState(dateKey);
   }, []);
 
-  const resetSampleData = useCallback(() => {
-    updateClientState((prev) => {
-      const todayKey = getTodayDateKey(prev.settings.timezone) || prev.todayKey;
-      return {
-        ...createInitialAppState(todayKey),
-        todayKey,
-        currentHour: getCurrentHour(prev.settings.timezone),
-        selectedPlannerDate: todayKey,
-        isHydrated: true,
-      };
-    });
-  }, []);
-
-  // Derived selectors shared across Dashboard, Header, Analytics, etc.
   const subjectMap = useMemo(() => {
     const map = new Map();
-    for (const s of state.subjects) {
+    for (const s of subjects) {
       map.set(s.id, s);
     }
     return map;
-  }, [state.subjects]);
+  }, [subjects]);
 
   const dashboardStats = useMemo(
-    () => getDashboardStats(state.tasks, state.todayKey),
-    [state.tasks, state.todayKey]
+    () => getDashboardStats(tasks, todayKey),
+    [tasks, todayKey]
   );
 
   const streakMetrics = useMemo(
     () =>
       calculateStreakMetrics(
-        state.tasks,
-        state.todayKey,
-        state.settings.dailyTarget,
-        state.settings.timezone
+        tasks,
+        todayKey,
+        settings.dailyTarget,
+        settings.timezone,
+        activities
       ),
-    [
-      state.tasks,
-      state.todayKey,
-      state.settings.dailyTarget,
-      state.settings.timezone,
-    ]
+    [tasks, todayKey, settings.dailyTarget, settings.timezone, activities]
   );
 
   const value = useMemo(
     () => ({
-      ...state,
+      subjects,
+      tasks,
+      settings,
+      activities,
+      todayKey,
+      currentHour,
+      selectedPlannerDate,
+      isLoading,
+      isMutating,
+      error,
+      toasts,
+      dismissToast,
+      notify,
+      clearError,
+      reloadData,
       subjectMap,
       dashboardStats,
       streakMetrics,
@@ -409,10 +581,23 @@ export function AppProvider({ children }) {
       deleteSubject,
       updateSettings,
       setSelectedPlannerDate,
-      resetSampleData,
     }),
     [
-      state,
+      subjects,
+      tasks,
+      settings,
+      activities,
+      todayKey,
+      currentHour,
+      selectedPlannerDate,
+      isLoading,
+      isMutating,
+      error,
+      toasts,
+      dismissToast,
+      notify,
+      clearError,
+      reloadData,
       subjectMap,
       dashboardStats,
       streakMetrics,
@@ -429,7 +614,6 @@ export function AppProvider({ children }) {
       deleteSubject,
       updateSettings,
       setSelectedPlannerDate,
-      resetSampleData,
     ]
   );
 

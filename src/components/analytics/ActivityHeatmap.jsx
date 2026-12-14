@@ -15,6 +15,7 @@ const LEVEL_STYLES = {
 
 export function ActivityHeatmap({
   tasks,
+  activities,
   todayKey,
   dailyTarget,
   timezone,
@@ -25,12 +26,13 @@ export function ActivityHeatmap({
     () =>
       buildActivityHeatmap({
         tasks,
+        activities,
         todayKey,
         dailyTarget,
         timezone,
         startOfWeek,
       }),
-    [tasks, todayKey, dailyTarget, timezone, startOfWeek]
+    [tasks, activities, todayKey, dailyTarget, timezone, startOfWeek]
   );
 
   const [hoveredDay, setHoveredDay] = useState(null);

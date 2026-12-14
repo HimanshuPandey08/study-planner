@@ -11,6 +11,7 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
     task.scheduledDate >= todayKey ? task.scheduledDate : todayKey;
   const [targetDate, setTargetDate] = useState(addDays(baseDate, 1));
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const presets = [
     { label: "Today", date: todayKey },
@@ -19,13 +20,22 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
     { label: "Next week", date: addDays(todayKey, 7) },
   ];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (!isValidDateKey(targetDate)) {
       setError("Please select a valid date.");
       return;
     }
-    onConfirm(targetDate);
+
+    setSubmitting(true);
+    setError("");
+    try {
+      await onConfirm(targetDate);
+    } catch (err) {
+      setError(err?.message || "Unable to reschedule task.");
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -95,12 +105,12 @@ function RescheduleForm({ task, todayKey, dateFormat, onConfirm, onClose }) {
       </div>
 
       <div className="flex items-center justify-end gap-2.5 pt-2">
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit">
+        <Button type="submit" disabled={submitting}>
           <CalendarArrowUp className="h-4 w-4" />
-          Move Task
+          {submitting ? "Moving..." : "Move Task"}
         </Button>
       </div>
     </form>
@@ -129,8 +139,8 @@ export function RescheduleTaskModal({
           task={task}
           todayKey={todayKey}
           dateFormat={dateFormat}
-          onConfirm={(newDate) => {
-            onConfirm(task.id, newDate);
+          onConfirm={async (newDate) => {
+            await onConfirm(task.id, newDate);
             onClose();
           }}
           onClose={onClose}

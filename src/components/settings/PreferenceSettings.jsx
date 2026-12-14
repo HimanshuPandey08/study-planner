@@ -91,7 +91,7 @@ export function PreferenceSettings({ settings, todayKey, onUpdate }) {
           >
             {DATE_FORMAT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.value} ({opt.label})
+                {opt.value} ({formatDisplayDate(todayKey, opt.value) || opt.label})
               </option>
             ))}
           </select>

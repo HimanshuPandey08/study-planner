@@ -35,6 +35,7 @@ const DEFAULT_FILTERS = {
   status: "ALL",
   subjectId: "ALL",
   priority: "ALL",
+  search: "",
 };
 
 export function PlannerWorkspace() {
@@ -58,6 +59,7 @@ export function PlannerWorkspace() {
   const [view, setView] = useState("month");
   const [pickedDate, setPickedDate] = useState(null);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [sortBy, setSortBy] = useState("default");
   const [deletingTask, setDeletingTask] = useState(null);
   const [reschedulingTask, setReschedulingTask] = useState(null);
 
@@ -72,13 +74,13 @@ export function PlannerWorkspace() {
   };
 
   const filteredTasks = useMemo(
-    () => sortTasks(filterTasks(tasks, filters)),
-    [tasks, filters]
+    () => sortTasks(filterTasks(tasks, filters, todayKey), sortBy),
+    [tasks, filters, todayKey, sortBy]
   );
 
   const tasksByDate = useMemo(
-    () => groupTasksByScheduledDate(filteredTasks),
-    [filteredTasks]
+    () => groupTasksByScheduledDate(filteredTasks, sortBy),
+    [filteredTasks, sortBy]
   );
 
   const selectedDateTasks = useMemo(
@@ -139,9 +141,14 @@ export function PlannerWorkspace() {
 
       <TaskFilters
         filters={filters}
+        sortBy={sortBy}
         subjects={subjects}
         onChange={setFilters}
-        onReset={() => setFilters(DEFAULT_FILTERS)}
+        onSortChange={setSortBy}
+        onReset={() => {
+          setFilters(DEFAULT_FILTERS);
+          setSortBy("default");
+        }}
       />
 
       {view === "month" && (
@@ -303,9 +310,9 @@ export function PlannerWorkspace() {
         task={deletingTask}
         isOpen={Boolean(deletingTask)}
         onClose={() => setDeletingTask(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deletingTask) {
-            deleteTask(deletingTask.id);
+            await deleteTask(deletingTask.id);
             setDeletingTask(null);
           }
         }}
@@ -317,8 +324,8 @@ export function PlannerWorkspace() {
         todayKey={todayKey}
         dateFormat={settings.dateFormat}
         onClose={() => setReschedulingTask(null)}
-        onConfirm={(taskId, newDate) => {
-          rescheduleTask(taskId, newDate);
+        onConfirm={async (taskId, newDate) => {
+          await rescheduleTask(taskId, newDate);
           selectDate(newDate);
         }}
       />

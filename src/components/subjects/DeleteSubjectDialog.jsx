@@ -12,27 +12,30 @@ export function DeleteSubjectDialog({
   onConfirm,
 }) {
   const [reassignTargetId, setReassignTargetId] = useState(
-    otherSubjects[0]?.id || ""
+    otherSubjects[0]?.id || "__UNASSIGN__"
   );
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const hasTasks = associatedTaskCount > 0;
   const canReassign = otherSubjects.length > 0;
 
-  const handleConfirm = () => {
-    if (hasTasks && !canReassign) {
-      setError(
-        "Create another subject or move/delete these tasks before removing your last subject."
-      );
-      return;
-    }
-    if (hasTasks && !reassignTargetId) {
-      setError("Please select a subject to reassign the tasks to.");
-      return;
-    }
-    const result = onConfirm(subject.id, hasTasks ? reassignTargetId : null);
+  const handleConfirm = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setError("");
+
+    const isUnassign =
+      !hasTasks || !canReassign || reassignTargetId === "__UNASSIGN__";
+    const result = await onConfirm(
+      subject.id,
+      isUnassign ? null : reassignTargetId,
+      hasTasks && isUnassign ? "unassign" : null
+    );
+
     if (result && !result.ok) {
-      setError(result.error);
+      setError(result.error || "Unable to delete subject.");
+      setSubmitting(false);
       return;
     }
     onClose();
@@ -42,11 +45,11 @@ export function DeleteSubjectDialog({
   if (hasTasks && canReassign) {
     message = `"${subject?.name}" has ${associatedTaskCount} associated task${
       associatedTaskCount === 1 ? "" : "s"
-    }. To avoid losing any tasks, choose another subject to reassign them to before deleting.`;
+    }. Tasks will never be deleted—choose another subject to reassign them to, or leave them unassigned.`;
   } else if (hasTasks && !canReassign) {
-    message = `"${subject?.name}" still has ${associatedTaskCount} associated task${
+    message = `"${subject?.name}" has ${associatedTaskCount} associated task${
       associatedTaskCount === 1 ? "" : "s"
-    }, and there are no other subjects to reassign them to. Tasks will not be silently deleted—please create another subject or delete the tasks first.`;
+    }. Deleting this subject will keep all tasks intact as unassigned tasks.`;
   }
 
   return (
@@ -57,11 +60,17 @@ export function DeleteSubjectDialog({
       title="Delete subject"
       message={message}
       confirmLabel={
-        hasTasks && canReassign ? "Reassign Tasks & Delete" : "Delete Subject"
+        submitting
+          ? "Deleting..."
+          : hasTasks && canReassign && reassignTargetId !== "__UNASSIGN__"
+          ? "Reassign Tasks & Delete"
+          : hasTasks
+          ? "Unassign Tasks & Delete"
+          : "Delete Subject"
       }
       cancelLabel="Cancel"
       variant="danger"
-      confirmDisabled={hasTasks && !canReassign}
+      confirmDisabled={submitting}
     >
       {hasTasks && canReassign && (
         <div className="space-y-1.5">
@@ -69,8 +78,8 @@ export function DeleteSubjectDialog({
             htmlFor="reassign-subject"
             className="block text-xs font-semibold text-[var(--text-primary)]"
           >
-            Reassign {associatedTaskCount} task
-            {associatedTaskCount === 1 ? "" : "s"} to:
+            Handling for {associatedTaskCount} task
+            {associatedTaskCount === 1 ? "" : "s"}:
           </label>
           <select
             id="reassign-subject"
@@ -83,9 +92,10 @@ export function DeleteSubjectDialog({
           >
             {otherSubjects.map((other) => (
               <option key={other.id} value={other.id}>
-                {other.name}
+                Reassign to {other.name}
               </option>
             ))}
+            <option value="__UNASSIGN__">Leave tasks unassigned</option>
           </select>
         </div>
       )}

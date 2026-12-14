@@ -17,9 +17,13 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
     editingSubject?.color || SUBJECT_COLORS[0].value
   );
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     const payload = { name, description, color };
     const result = validateSubjectInput(
       payload,
@@ -30,11 +34,25 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
       setErrors(result.errors);
       return;
     }
-    onSave(payload);
+
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await onSave(payload);
+    } catch (err) {
+      setSubmitError(err?.message || "Unable to save subject.");
+      setSubmitting(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {submitError && (
+        <div className="rounded-xl border border-[#E5486D]/35 bg-[#E5486D]/10 px-3 py-2 text-xs text-[#C84B7F] dark:text-[#F7A6CA]">
+          {submitError}
+        </div>
+      )}
+
       <div>
         <label
           htmlFor="subject-name"
@@ -125,11 +143,17 @@ function SubjectForm({ editingSubject, existingSubjects, onSave, onCancel }) {
       </div>
 
       <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit">
-          {isEditing ? "Save Subject" : "Create Subject"}
+        <Button type="submit" disabled={submitting}>
+          {submitting
+            ? isEditing
+              ? "Saving..."
+              : "Creating..."
+            : isEditing
+            ? "Save Subject"
+            : "Create Subject"}
         </Button>
       </div>
     </form>
@@ -159,8 +183,8 @@ export function SubjectModal({
         key={`${editingSubject?.id || "new"}-${isOpen}`}
         editingSubject={editingSubject}
         existingSubjects={existingSubjects}
-        onSave={(payload) => {
-          onSave(payload);
+        onSave={async (payload) => {
+          await onSave(payload);
           onClose();
         }}
         onCancel={onClose}
