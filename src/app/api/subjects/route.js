@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { requireApiSession } from "@/lib/auth-server";
 import { validateSubjectInput } from "@/lib/task-utils";
 import {
   handleApiError,
@@ -13,11 +14,15 @@ import {
   withTransientDbRetry,
 } from "@/lib/server/study-service";
 
-export async function GET() {
+export async function GET(request) {
   await connection();
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   try {
     const subjects = await withTransientDbRetry(() =>
       prisma.subject.findMany({
+        where: { userId },
         orderBy: { createdAt: "asc" },
         include: { _count: { select: { tasks: true } } },
       })
@@ -32,12 +37,16 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { data: body, error } = await parseJsonBody(request);
   if (error) return jsonError(error, 400);
 
   try {
     const existing = await withTransientDbRetry(() =>
       prisma.subject.findMany({
+        where: { userId },
         select: { id: true, name: true },
       })
     );
@@ -53,6 +62,7 @@ export async function POST(request) {
 
     const created = await prisma.subject.create({
       data: {
+        userId,
         name: body.name.trim(),
         description:
           typeof body.description === "string" && body.description.trim()

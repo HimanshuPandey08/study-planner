@@ -10,9 +10,9 @@ import {
   useState,
 } from "react";
 import {
-  DEFAULT_ANCHOR_DATE,
   DEFAULT_DAILY_TARGET,
   DEFAULT_TIMEZONE,
+  EVENT_STATUS,
   TASK_STATUS,
 } from "@/lib/constants";
 import {
@@ -20,7 +20,9 @@ import {
   getTodayDateKey,
   isValidDateKey,
 } from "@/lib/date-utils";
+import { isEventActionable, sortEventsChronologically } from "@/lib/event-utils";
 import { calculateStreakMetrics } from "@/lib/streak-utils";
+import { expandRestDaysToDateMap } from "@/lib/rest-day-utils";
 import { getDashboardStats } from "@/lib/task-utils";
 import { useTheme } from "@/context/ThemeProvider";
 
@@ -68,18 +70,19 @@ export function AppProvider({
   initialData = null,
   initialError = null,
 }) {
-  const { syncThemeFromDatabase } = useTheme();
+  const { syncThemeFromDatabase, setServerThemeSyncEnabled } = useTheme();
 
   const initialSettings = initialData?.settings || DEFAULT_SETTINGS;
   const initialToday =
-    initialData?.todayKey ||
-    getTodayDateKey(initialSettings.timezone) ||
-    DEFAULT_ANCHOR_DATE;
+    initialData?.todayKey || getTodayDateKey(initialSettings.timezone);
 
+  const [user, setUser] = useState(initialData?.user || null);
   const [subjects, setSubjects] = useState(initialData?.subjects || []);
   const [tasks, setTasks] = useState(initialData?.tasks || []);
+  const [events, setEvents] = useState(initialData?.events || []);
   const [settings, setSettings] = useState(initialSettings);
   const [activities, setActivities] = useState(initialData?.activities || []);
+  const [restDays, setRestDays] = useState(initialData?.restDays || []);
   const [todayKey, setTodayKey] = useState(initialToday);
   const [currentHour, setCurrentHour] = useState(() =>
     getCurrentHour(initialSettings.timezone)
@@ -92,6 +95,9 @@ export function AppProvider({
   const [toasts, setToasts] = useState([]);
   const toastTimersRef = useRef(new Map());
   const pendingToggleIdsRef = useRef(new Set());
+  const settingsSeqRef = useRef(0);
+  const settingsInFlightRef = useRef(false);
+  const settingsSnapshotRef = useRef(initialSettings);
 
   const [taskModalState, setTaskModalState] = useState({
     isOpen: false,
@@ -99,6 +105,25 @@ export function AppProvider({
     defaultDate: null,
     defaultSubjectId: null,
   });
+
+  const [eventModalState, setEventModalState] = useState({
+    isOpen: false,
+    editingEvent: null,
+    defaultDate: null,
+    defaultSubjectId: null,
+  });
+
+  const [viewingEventId, setViewingEventId] = useState(null);
+
+  useEffect(() => {
+    setServerThemeSyncEnabled(true);
+    if (initialData?.settings?.theme) {
+      syncThemeFromDatabase(initialData.settings.theme);
+    }
+    return () => {
+      setServerThemeSyncEnabled(false);
+    };
+  }, [initialData?.settings?.theme, setServerThemeSyncEnabled, syncThemeFromDatabase]);
 
   useEffect(() => {
     const timers = toastTimersRef.current;
@@ -136,14 +161,17 @@ export function AppProvider({
     (data) => {
       const nextSettings = data.settings || DEFAULT_SETTINGS;
       const nextToday =
-        data.todayKey ||
-        getTodayDateKey(nextSettings.timezone) ||
-        DEFAULT_ANCHOR_DATE;
+        data.todayKey || getTodayDateKey(nextSettings.timezone);
 
+      if (data.user) {
+        setUser(data.user);
+      }
       setSubjects(data.subjects || []);
       setTasks(data.tasks || []);
+      setEvents(data.events || []);
       setSettings(nextSettings);
       setActivities(data.activities || []);
+      setRestDays(data.restDays || []);
       setTodayKey(nextToday);
       setCurrentHour(getCurrentHour(nextSettings.timezone));
       setSelectedPlannerDateState((prev) => prev || nextToday);
@@ -216,6 +244,39 @@ export function AppProvider({
     });
   }, []);
 
+  const openEventModal = useCallback(
+    ({ event = null, defaultDate = null, defaultSubjectId = null } = {}) => {
+      setViewingEventId(null);
+      setEventModalState({
+        isOpen: true,
+        editingEvent: event,
+        defaultDate,
+        defaultSubjectId,
+      });
+    },
+    []
+  );
+
+  const closeEventModal = useCallback(() => {
+    setEventModalState({
+      isOpen: false,
+      editingEvent: null,
+      defaultDate: null,
+      defaultSubjectId: null,
+    });
+  }, []);
+
+  const openEventDetails = useCallback((eventOrId) => {
+    const id = typeof eventOrId === "string" ? eventOrId : eventOrId?.id;
+    if (id) {
+      setViewingEventId(id);
+    }
+  }, []);
+
+  const closeEventDetails = useCallback(() => {
+    setViewingEventId(null);
+  }, []);
+
   // --- Task Actions ---
   const createTask = useCallback(
     async (input) => {
@@ -276,6 +337,15 @@ export function AppProvider({
       const existing = tasks.find((t) => t.id === taskId);
       if (!existing) return null;
 
+      if (existing.scheduledDate !== todayKey) {
+        const msg =
+          existing.scheduledDate < todayKey
+            ? "Past tasks are locked and cannot be completed or reopened."
+            : "Future tasks can only be completed on their scheduled date.";
+        notify(msg, "error");
+        return null;
+      }
+
       pendingToggleIdsRef.current.add(taskId);
       const completing = existing.status !== TASK_STATUS.COMPLETED;
       const nextStatus = completing
@@ -306,7 +376,6 @@ export function AppProvider({
           method: "PATCH",
           body: JSON.stringify({
             status: nextStatus,
-            ...(completing ? { completedAt: nowIso } : {}),
           }),
         });
         setTasks((prev) =>
@@ -329,7 +398,7 @@ export function AppProvider({
         pendingToggleIdsRef.current.delete(taskId);
       }
     },
-    [tasks, notify]
+    [tasks, todayKey, notify]
   );
 
   const deleteTask = useCallback(
@@ -467,6 +536,13 @@ export function AppProvider({
               : t
           )
         );
+        setEvents((prev) =>
+          prev.map((ev) =>
+            ev.subjectId === subjectId
+              ? { ...ev, subjectId: payload.reassignedToSubjectId ?? null }
+              : ev
+          )
+        );
         notify("Subject deleted.");
         return { ok: true, ...payload };
       } catch (err) {
@@ -481,9 +557,235 @@ export function AppProvider({
     [notify]
   );
 
+  // --- Calendar Event Actions (isolated from tasks & streaks) ---
+  const createEvent = useCallback(
+    async (input) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest("/api/events", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+        setEvents((prev) =>
+          sortEventsChronologically([...prev, payload.event])
+        );
+        notify("Calendar event added.");
+        return payload.event;
+      } catch (err) {
+        const msg = err.message || "Failed to create calendar event.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const updateEvent = useCallback(
+    async (eventId, updates) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/events/${eventId}`, {
+          method: "PATCH",
+          body: JSON.stringify(updates),
+        });
+        setEvents((prev) =>
+          sortEventsChronologically(
+            prev.map((ev) => (ev.id === eventId ? payload.event : ev))
+          )
+        );
+        notify("Calendar event updated.");
+        return payload.event;
+      } catch (err) {
+        const msg = err.message || "Failed to update calendar event.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const toggleEventStatus = useCallback(
+    async (eventOrId) => {
+      const target =
+        typeof eventOrId === "string"
+          ? events.find((ev) => ev.id === eventOrId)
+          : eventOrId;
+      if (!target) return null;
+
+      const completing = target.status !== EVENT_STATUS.COMPLETED;
+      const nextStatus = completing
+        ? EVENT_STATUS.COMPLETED
+        : isEventActionable(target)
+        ? EVENT_STATUS.PENDING
+        : null;
+
+      const snapshotEvents = events;
+      setEvents((prev) =>
+        prev.map((ev) =>
+          ev.id === target.id
+            ? {
+                ...ev,
+                status: nextStatus,
+                completedAt: completing ? new Date().toISOString() : null,
+              }
+            : ev
+        )
+      );
+
+      try {
+        const payload = await apiRequest(`/api/events/${target.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        setEvents((prev) =>
+          prev.map((ev) => (ev.id === target.id ? payload.event : ev))
+        );
+        notify(
+          completing ? "Event marked completed." : "Event marked incomplete."
+        );
+        return payload.event;
+      } catch (err) {
+        setEvents(snapshotEvents);
+        const msg = err.message || "Failed to update event status.";
+        notify(msg, "error");
+        throw err;
+      }
+    },
+    [events, notify]
+  );
+
+  const deleteEvent = useCallback(
+    async (eventId) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        await apiRequest(`/api/events/${eventId}`, {
+          method: "DELETE",
+        });
+        setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
+        setViewingEventId((prev) => (prev === eventId ? null : prev));
+        notify("Calendar event deleted.");
+        return true;
+      } catch (err) {
+        const msg = err.message || "Failed to delete calendar event.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  // --- Rest Day Actions ---
+  const createRestDay = useCallback(
+    async (input) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest("/api/rest-days", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+        if (Array.isArray(payload.restDays)) {
+          setRestDays(payload.restDays);
+        } else if (payload.restDay) {
+          setRestDays((prev) => [...prev, payload.restDay]);
+        }
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        notify("Rest period scheduled.");
+        return payload.restDay;
+      } catch (err) {
+        const msg = err.message || "Failed to schedule rest period.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const updateRestDay = useCallback(
+    async (restDayId, updates) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/rest-days/${restDayId}`, {
+          method: "PATCH",
+          body: JSON.stringify(updates),
+        });
+        if (Array.isArray(payload.restDays)) {
+          setRestDays(payload.restDays);
+        }
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        notify("Rest period updated.");
+        return payload.restDay;
+      } catch (err) {
+        const msg = err.message || "Failed to update rest period.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const deleteRestDay = useCallback(
+    async (restDayId) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/rest-days/${restDayId}`, {
+          method: "DELETE",
+        });
+        if (Array.isArray(payload.restDays)) {
+          setRestDays(payload.restDays);
+        } else {
+          setRestDays((prev) => prev.filter((r) => r.id !== restDayId));
+        }
+        if (Array.isArray(payload.activities)) {
+          setActivities(payload.activities);
+        }
+        notify("Rest period cancelled.");
+        return true;
+      } catch (err) {
+        const msg = err.message || "Failed to cancel rest period.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
   // --- Settings & Planner Navigation ---
   const updateSettings = useCallback(
     async (partialSettings) => {
+      const seq = ++settingsSeqRef.current;
+      if (!settingsInFlightRef.current) {
+        settingsSnapshotRef.current = settings;
+        settingsInFlightRef.current = true;
+      }
+      setSettings((prev) => ({ ...prev, ...partialSettings }));
       setIsMutating(true);
       setError(null);
       try {
@@ -492,30 +794,40 @@ export function AppProvider({
           body: JSON.stringify(partialSettings),
         });
         const nextSettings = payload.settings;
-        setSettings(nextSettings);
-        if (Array.isArray(payload.activities)) {
-          setActivities(payload.activities);
+        if (seq === settingsSeqRef.current) {
+          settingsInFlightRef.current = false;
+          settingsSnapshotRef.current = nextSettings;
+          setSettings(nextSettings);
+          if (Array.isArray(payload.activities)) {
+            setActivities(payload.activities);
+          }
+          const nextToday = getTodayDateKey(nextSettings.timezone);
+          if (nextToday) {
+            setTodayKey(nextToday);
+          }
+          setCurrentHour(getCurrentHour(nextSettings.timezone));
+          if (partialSettings.theme && nextSettings.theme) {
+            syncThemeFromDatabase(nextSettings.theme);
+          }
+          notify("Preferences saved.");
         }
-        const nextToday = getTodayDateKey(nextSettings.timezone);
-        if (nextToday) {
-          setTodayKey(nextToday);
-        }
-        setCurrentHour(getCurrentHour(nextSettings.timezone));
-        if (partialSettings.theme && nextSettings.theme) {
-          syncThemeFromDatabase(nextSettings.theme);
-        }
-        notify("Preferences saved.");
         return nextSettings;
       } catch (err) {
+        if (seq === settingsSeqRef.current) {
+          settingsInFlightRef.current = false;
+          setSettings(settingsSnapshotRef.current);
+        }
         const msg = err.message || "Failed to save settings.";
         setError(msg);
         notify(msg, "error");
         throw err;
       } finally {
-        setIsMutating(false);
+        if (seq === settingsSeqRef.current) {
+          setIsMutating(false);
+        }
       }
     },
-    [syncThemeFromDatabase, notify]
+    [settings, syncThemeFromDatabase, notify]
   );
 
   const setSelectedPlannerDate = useCallback((dateKey) => {
@@ -536,6 +848,11 @@ export function AppProvider({
     [tasks, todayKey]
   );
 
+  const restInfoByDate = useMemo(
+    () => expandRestDaysToDateMap(restDays),
+    [restDays]
+  );
+
   const streakMetrics = useMemo(
     () =>
       calculateStreakMetrics(
@@ -543,17 +860,35 @@ export function AppProvider({
         todayKey,
         settings.dailyTarget,
         settings.timezone,
-        activities
+        activities,
+        restDays
       ),
-    [tasks, todayKey, settings.dailyTarget, settings.timezone, activities]
+    [
+      tasks,
+      todayKey,
+      settings.dailyTarget,
+      settings.timezone,
+      activities,
+      restDays,
+    ]
+  );
+
+  const viewingEvent = useMemo(
+    () => events.find((ev) => ev.id === viewingEventId) || null,
+    [events, viewingEventId]
   );
 
   const value = useMemo(
     () => ({
+      user,
+      setUser,
       subjects,
       tasks,
+      events,
       settings,
       activities,
+      restDays,
+      restInfoByDate,
       todayKey,
       currentHour,
       selectedPlannerDate,
@@ -576,17 +911,34 @@ export function AppProvider({
       toggleTaskStatus,
       deleteTask,
       rescheduleTask,
+      eventModalState,
+      openEventModal,
+      closeEventModal,
+      viewingEvent,
+      openEventDetails,
+      closeEventDetails,
+      createEvent,
+      updateEvent,
+      toggleEventStatus,
+      deleteEvent,
       createSubject,
       updateSubject,
       deleteSubject,
+      createRestDay,
+      updateRestDay,
+      deleteRestDay,
       updateSettings,
       setSelectedPlannerDate,
     }),
     [
+      user,
       subjects,
       tasks,
+      events,
       settings,
       activities,
+      restDays,
+      restInfoByDate,
       todayKey,
       currentHour,
       selectedPlannerDate,
@@ -609,9 +961,22 @@ export function AppProvider({
       toggleTaskStatus,
       deleteTask,
       rescheduleTask,
+      eventModalState,
+      openEventModal,
+      closeEventModal,
+      viewingEvent,
+      openEventDetails,
+      closeEventDetails,
+      createEvent,
+      updateEvent,
+      toggleEventStatus,
+      deleteEvent,
       createSubject,
       updateSubject,
       deleteSubject,
+      createRestDay,
+      updateRestDay,
+      deleteRestDay,
       updateSettings,
       setSelectedPlannerDate,
     ]

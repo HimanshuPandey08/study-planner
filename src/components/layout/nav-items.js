@@ -8,7 +8,7 @@ import {
 
 export const NAV_ITEMS = [
   {
-    href: "/",
+    href: "/dashboard",
     label: "Dashboard",
     title: "Dashboard",
     icon: LayoutDashboard,
@@ -41,7 +41,9 @@ export const NAV_ITEMS = [
 
 export function getPageTitleForPath(pathname) {
   const match = NAV_ITEMS.find((item) =>
-    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+    item.href === "/dashboard"
+      ? pathname === "/dashboard" || pathname.startsWith("/dashboard/")
+      : pathname.startsWith(item.href)
   );
   return match ? match.title : "Study Planner";
 }

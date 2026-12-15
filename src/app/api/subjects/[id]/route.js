@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { requireApiSession } from "@/lib/auth-server";
 import { validateSubjectInput } from "@/lib/task-utils";
 import {
   handleApiError,
@@ -16,15 +17,18 @@ import {
   withTransientDbRetry,
 } from "@/lib/server/study-service";
 
-export async function GET(_request, context) {
+export async function GET(request, context) {
   await connection();
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { id } = await context.params;
   if (!isValidId(id)) return jsonError("Invalid subject ID.", 400);
 
   try {
     const subject = await withTransientDbRetry(() =>
-      prisma.subject.findUnique({
-        where: { id },
+      prisma.subject.findFirst({
+        where: { id, userId },
         include: { _count: { select: { tasks: true } } },
       })
     );
@@ -39,6 +43,9 @@ export async function GET(_request, context) {
 }
 
 export async function PATCH(request, context) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { id } = await context.params;
   if (!isValidId(id)) return jsonError("Invalid subject ID.", 400);
 
@@ -46,9 +53,12 @@ export async function PATCH(request, context) {
   if (error) return jsonError(error, 400);
 
   try {
-    const existingAll = await prisma.subject.findMany({
-      select: { id: true, name: true, description: true, color: true, icon: true },
-    });
+    const existingAll = await withTransientDbRetry(() =>
+      prisma.subject.findMany({
+        where: { userId },
+        select: { id: true, name: true, description: true, color: true, icon: true },
+      })
+    );
     const target = existingAll.find((s) => s.id === id);
     if (!target) return jsonError("Subject not found.", 404);
 
@@ -93,12 +103,15 @@ export async function PATCH(request, context) {
 }
 
 export async function DELETE(request, context) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { id } = await context.params;
   if (!isValidId(id)) return jsonError("Invalid subject ID.", 400);
 
   const url = new URL(request.url);
   let reassignToSubjectId = url.searchParams.get("reassignToSubjectId");
-  let mode = url.searchParams.get("mode"); // "reassign" | "unassign" | null
+  let mode = url.searchParams.get("mode");
 
   const contentType = request.headers.get("content-type") || "";
   if (contentType.includes("application/json")) {
@@ -123,31 +136,32 @@ export async function DELETE(request, context) {
 
   try {
     const result = await runDbTransaction(async (tx) => {
-      const subject = await tx.subject.findUnique({ where: { id } });
+      const subject = await tx.subject.findFirst({ where: { id, userId } });
       if (!subject) {
         throw new AppHttpError("Subject not found.", 404);
       }
 
-      const taskCount = await tx.task.count({ where: { subjectId: id } });
+      const taskCount = await tx.task.count({
+        where: { subjectId: id, userId },
+      });
       let finalReassignId = null;
 
       if (taskCount > 0 && reassignToSubjectId) {
         if (!isValidId(reassignToSubjectId) || reassignToSubjectId === id) {
           throw new AppHttpError("Invalid reassignment target subject.", 400);
         }
-        const target = await tx.subject.findUnique({
-          where: { id: reassignToSubjectId },
+        const target = await tx.subject.findFirst({
+          where: { id: reassignToSubjectId, userId },
         });
         if (!target) {
           throw new AppHttpError("Target subject not found.", 404);
         }
         await tx.task.updateMany({
-          where: { subjectId: id },
+          where: { subjectId: id, userId },
           data: { subjectId: reassignToSubjectId },
         });
         finalReassignId = reassignToSubjectId;
       } else if (taskCount > 0 && mode !== "unassign") {
-        // Explicit confirmation required before unassigning or reassigning tasks
         throw new AppHttpError(
           "Subject has associated tasks. Choose to reassign them or explicitly unassign them.",
           400

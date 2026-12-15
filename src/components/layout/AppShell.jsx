@@ -7,6 +7,9 @@ import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { MobileNavigation } from "./MobileNavigation";
 import { TaskModal } from "@/components/tasks/TaskModal";
+import { EventModal } from "@/components/events/EventModal";
+import { EventDetailsModal } from "@/components/events/EventDetailsModal";
+import { SpeederLoader } from "@/components/common/SpeederLoader";
 
 export function AppShell({ children }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -58,9 +61,7 @@ export function AppShell({ children }) {
           )}
 
           {isLoading ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
-              Loading your study workspace...
-            </div>
+            <SpeederLoader label="Loading your study workspace..." />
           ) : (
             children
           )}
@@ -109,6 +110,8 @@ export function AppShell({ children }) {
       )}
 
       <TaskModal />
+      <EventModal />
+      <EventDetailsModal />
     </div>
   );
 }

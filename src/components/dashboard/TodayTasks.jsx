@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   Clock,
   Pencil,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { PRIORITY_META, TASK_STATUS } from "@/lib/constants";
 import { formatDuration } from "@/lib/date-utils";
@@ -16,6 +18,7 @@ import { Card, CardHeader } from "@/components/common/Card";
 import { Button } from "@/components/common/Button";
 import { Badge } from "@/components/common/Badge";
 import { EmptyState } from "@/components/common/EmptyState";
+import { DeleteTaskDialog } from "@/components/tasks/DeleteTaskDialog";
 
 export function TodayTasks() {
   const {
@@ -23,10 +26,12 @@ export function TodayTasks() {
     dashboardStats,
     subjectMap,
     toggleTaskStatus,
+    deleteTask,
     openTaskModal,
   } = useApp();
 
-  const { todayTasks } = dashboardStats;
+  const [deletingTask, setDeletingTask] = useState(null);
+  const { todayTasks, completedTodayScheduled, remainingToday } = dashboardStats;
 
   return (
     <Card>
@@ -34,9 +39,7 @@ export function TodayTasks() {
         title="Today's Study Schedule"
         subtitle={
           todayTasks.length > 0
-            ? `${todayTasks.length} scheduled session${
-                todayTasks.length === 1 ? "" : "s"
-              } for today`
+            ? `${completedTodayScheduled} completed • ${remainingToday} remaining of ${todayTasks.length} scheduled today`
             : "Your daily study plan"
         }
         action={
@@ -120,7 +123,7 @@ export function TodayTasks() {
                       {task.title}
                     </p>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <Badge
                         className={
                           isCompleted
@@ -137,6 +140,14 @@ export function TodayTasks() {
                         className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingTask(task)}
+                        aria-label={`Delete "${task.title}"`}
+                        className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-pink-text)] hover:bg-[var(--accent-pink)]/12 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
@@ -166,6 +177,18 @@ export function TodayTasks() {
           })}
         </div>
       )}
+
+      <DeleteTaskDialog
+        task={deletingTask}
+        isOpen={Boolean(deletingTask)}
+        onClose={() => setDeletingTask(null)}
+        onConfirm={async () => {
+          if (deletingTask) {
+            await deleteTask(deletingTask.id);
+            setDeletingTask(null);
+          }
+        }}
+      />
     </Card>
   );
 }

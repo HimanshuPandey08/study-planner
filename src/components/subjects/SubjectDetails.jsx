@@ -12,6 +12,7 @@ import { TaskCard } from "@/components/tasks/TaskCard";
 export function SubjectDetails({
   subject,
   tasks,
+  todayKey,
   dateFormat,
   onAddTask,
   onEditSubject,
@@ -182,6 +183,7 @@ export function SubjectDetails({
               key={task.id}
               task={task}
               subject={null}
+              todayKey={todayKey}
               dateFormat={dateFormat}
               showDate
               onToggle={onToggleTask}

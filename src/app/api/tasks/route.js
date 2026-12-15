@@ -2,11 +2,9 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { requireApiSession } from "@/lib/auth-server";
 import { PRIORITIES, TASK_STATUS } from "@/lib/constants";
-import {
-  isValidDateKey,
-  parseDateKeyToUtcDate,
-} from "@/lib/date-utils";
+import { isValidDateKey, parseDateKeyToUtcDate } from "@/lib/date-utils";
 import { validateTaskInput } from "@/lib/task-utils";
 import {
   handleApiError,
@@ -21,6 +19,9 @@ import {
 
 export async function GET(request) {
   await connection();
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date");
   const from = searchParams.get("from");
@@ -30,7 +31,7 @@ export async function GET(request) {
   const priority = searchParams.get("priority");
   const search = searchParams.get("search")?.trim();
 
-  const where = {};
+  const where = { userId };
 
   if (date) {
     if (!isValidDateKey(date)) return jsonError("Invalid date parameter.", 400);
@@ -92,12 +93,18 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { data: body, error } = await parseJsonBody(request);
   if (error) return jsonError(error, 400);
 
   try {
     const subjects = await withTransientDbRetry(() =>
-      prisma.subject.findMany({ select: { id: true } })
+      prisma.subject.findMany({
+        where: { userId },
+        select: { id: true },
+      })
     );
     const normalizedInput = {
       ...body,
@@ -113,6 +120,7 @@ export async function POST(request) {
 
     const created = await prisma.task.create({
       data: {
+        userId,
         title: body.title.trim(),
         description:
           typeof body.description === "string" && body.description.trim()

@@ -8,7 +8,9 @@ import { useApp } from "@/context/AppProvider";
 import { Card, CardHeader } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { DailyGoalSettings } from "./DailyGoalSettings";
+import { RestDaySettings } from "./RestDaySettings";
 import { PreferenceSettings } from "./PreferenceSettings";
+import { AccountSettings } from "./AccountSettings";
 
 const APPEARANCE_OPTIONS = [
   {
@@ -41,7 +43,7 @@ const APPEARANCE_OPTIONS = [
 ];
 
 export function SettingsWorkspace() {
-  const { settings, todayKey, streakMetrics, updateSettings } = useApp();
+  const { user, settings, todayKey, streakMetrics, updateSettings } = useApp();
 
   const { themePreference, resolvedTheme, systemTheme, isHydrated, setTheme } =
     useTheme();
@@ -69,11 +71,15 @@ export function SettingsWorkspace() {
         onChangeTarget={(dailyTarget) => handleSaveSetting({ dailyTarget })}
       />
 
+      <RestDaySettings />
+
       <PreferenceSettings
         settings={settings}
         todayKey={todayKey}
         onUpdate={handleSaveSetting}
       />
+
+      <AccountSettings key={user?.id || "anon"} />
 
       {/* Appearance */}
       <Card>
@@ -182,7 +188,7 @@ export function SettingsWorkspace() {
               {APP_INFO.description}
             </p>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Phase 3 — Neon PostgreSQL + Prisma 7 persistence active.
+              Multi-user Neon PostgreSQL + Prisma 7 persistence with Better Auth.
             </p>
           </div>
         </div>

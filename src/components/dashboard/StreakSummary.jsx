@@ -15,6 +15,7 @@ export function StreakSummary() {
     completedToday,
     dailyTarget,
     goalProgressPercent,
+    isTodayRestDay,
   } = streakMetrics;
 
   return (
@@ -78,7 +79,7 @@ export function StreakSummary() {
             Daily Goal Progress
           </span>
           <span className="font-semibold text-[var(--text-primary)]">
-            {completedToday} / {dailyTarget}
+            {isTodayRestDay ? "Rest Day Protected" : `${completedToday} / ${dailyTarget}`}
           </span>
         </div>
         <ProgressBar

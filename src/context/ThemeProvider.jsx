@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
 } from "react";
 import {
@@ -97,6 +98,8 @@ function updateClientTheme(nextPreference, nextSystemTheme, animate) {
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children, initialTheme = null }) {
+  const serverSyncEnabledRef = useRef(false);
+
   const getServerSnapshot = useCallback(
     () => getServerSnapshotFor(initialTheme),
     [initialTheme]
@@ -114,7 +117,6 @@ export function ThemeProvider({ children, initialTheme = null }) {
   );
 
   useEffect(() => {
-    // Reconcile persisted DB preference (source of truth) or localStorage fallback after hydration
     const systemTheme = getSystemResolvedTheme();
     const effectivePreference = isValidThemePreference(initialTheme)
       ? initialTheme
@@ -169,6 +171,10 @@ export function ThemeProvider({ children, initialTheme = null }) {
     };
   }, [initialTheme]);
 
+  const setServerThemeSyncEnabled = useCallback((enabled) => {
+    serverSyncEnabledRef.current = Boolean(enabled);
+  }, []);
+
   const syncThemeFromDatabase = useCallback((dbThemePreference) => {
     if (!isValidThemePreference(dbThemePreference)) return;
     saveThemePreference(dbThemePreference);
@@ -180,7 +186,7 @@ export function ThemeProvider({ children, initialTheme = null }) {
     saveThemePreference(nextPreference);
     updateClientTheme(nextPreference, getSystemResolvedTheme(), true);
 
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && serverSyncEnabledRef.current) {
       fetch("/api/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -197,8 +203,9 @@ export function ThemeProvider({ children, initialTheme = null }) {
       isDark: state.resolvedTheme === THEME_MODES.DARK,
       setTheme,
       syncThemeFromDatabase,
+      setServerThemeSyncEnabled,
     }),
-    [state, setTheme, syncThemeFromDatabase]
+    [state, setTheme, syncThemeFromDatabase, setServerThemeSyncEnabled]
   );
 
   return (

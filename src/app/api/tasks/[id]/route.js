@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { requireApiSession } from "@/lib/auth-server";
 import { TASK_STATUS } from "@/lib/constants";
 import {
+  getTodayDateKey,
   isValidDateKey,
   parseDateKeyToUtcDate,
   toDateKeyInTimezone,
@@ -26,14 +28,17 @@ import {
   withTransientDbRetry,
 } from "@/lib/server/study-service";
 
-export async function GET(_request, context) {
+export async function GET(request, context) {
   await connection();
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { id } = await context.params;
   if (!isValidId(id)) return jsonError("Invalid task ID.", 400);
 
   try {
     const task = await withTransientDbRetry(() =>
-      prisma.task.findUnique({ where: { id } })
+      prisma.task.findFirst({ where: { id, userId } })
     );
     if (!task) return jsonError("Task not found.", 404);
     return NextResponse.json(
@@ -46,6 +51,9 @@ export async function GET(_request, context) {
 }
 
 export async function PATCH(request, context) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { id } = await context.params;
   if (!isValidId(id)) return jsonError("Invalid task ID.", 400);
 
@@ -55,20 +63,26 @@ export async function PATCH(request, context) {
   try {
     const [settings, subjects] = await withTransientDbRetry(() =>
       Promise.all([
-        ensureUserSettings(prisma),
+        ensureUserSettings(prisma, userId),
         body.subjectId
-          ? prisma.subject.findMany({ select: { id: true } })
+          ? prisma.subject.findMany({
+              where: { userId },
+              select: { id: true },
+            })
           : Promise.resolve([]),
       ])
     );
 
+    const todayKey = getTodayDateKey(settings.timezone);
+
     const updatedTask = await runDbTransaction(async (tx) => {
-      const existing = await tx.task.findUnique({ where: { id } });
+      const existing = await tx.task.findFirst({ where: { id, userId } });
       if (!existing) {
         throw new AppHttpError("Task not found.", 404);
       }
 
-      // Validate explicit status if supplied
+      const existingScheduledKey = utcDateToDateKey(existing.scheduledDate);
+
       if (
         body.status !== undefined &&
         body.status !== TASK_STATUS.PENDING &&
@@ -77,15 +91,25 @@ export async function PATCH(request, context) {
         throw new AppHttpError("Invalid task status.", 400);
       }
 
+      // Past tasks are strictly locked/read-only (view and delete only)
+      if (existingScheduledKey < todayKey) {
+        throw new AppHttpError(
+          "Past tasks are locked and cannot be edited, completed, or reopened.",
+          400
+        );
+      }
+
       const nextSubjectId =
         body.subjectId === undefined
           ? existing.subjectId
           : body.subjectId || null;
 
       const effectiveSubjects =
-        nextSubjectId && subjects.length === 0
+        body.subjectId !== undefined
+          ? subjects
+          : existing.subjectId
           ? [{ id: existing.subjectId }]
-          : subjects;
+          : [];
 
       const candidate = {
         title: body.title !== undefined ? body.title : existing.title,
@@ -93,7 +117,7 @@ export async function PATCH(request, context) {
         scheduledDate:
           body.scheduledDate !== undefined
             ? body.scheduledDate
-            : utcDateToDateKey(existing.scheduledDate),
+            : existingScheduledKey,
         estimatedMinutes:
           body.estimatedMinutes !== undefined
             ? body.estimatedMinutes
@@ -114,6 +138,34 @@ export async function PATCH(request, context) {
       }
 
       const nextStatus = body.status ?? existing.status;
+
+      // Completed tasks retain their historical completion date unless reopened on today
+      if (
+        existing.status === TASK_STATUS.COMPLETED &&
+        candidate.scheduledDate !== existingScheduledKey
+      ) {
+        throw new AppHttpError(
+          "Completed tasks cannot be moved to another scheduled date. Reopen the task first.",
+          400
+        );
+      }
+
+      // Enforce Phase 6 rule: completion/reopening allowed ONLY on the task's scheduled date (today)
+      if (nextStatus !== existing.status) {
+        if (existingScheduledKey > todayKey || candidate.scheduledDate > todayKey) {
+          throw new AppHttpError(
+            "Future tasks cannot be completed before their scheduled date.",
+            400
+          );
+        }
+        if (candidate.scheduledDate !== todayKey) {
+          throw new AppHttpError(
+            "Tasks can only be completed or reopened on their scheduled date.",
+            400
+          );
+        }
+      }
+
       const oldCompletedKey = existing.completedAt
         ? toDateKeyInTimezone(existing.completedAt, settings.timezone)
         : null;
@@ -126,23 +178,18 @@ export async function PATCH(request, context) {
           ? null
           : Number(candidate.actualMinutes);
 
+      // Server exclusively controls completion timestamps; never trust client-supplied completedAt
       if (
         nextStatus === TASK_STATUS.COMPLETED &&
         existing.status !== TASK_STATUS.COMPLETED
       ) {
-        // Allow optional explicit ISO timestamp only if valid, otherwise current instant
-        if (body.completedAt) {
-          const parsed = new Date(body.completedAt);
-          if (Number.isNaN(parsed.getTime())) {
-            throw new AppHttpError("Invalid completedAt timestamp.", 400);
-          }
-          nextCompletedAt = parsed;
-        } else {
-          nextCompletedAt = new Date();
-        }
+        nextCompletedAt = new Date();
         nextActualMinutes =
           nextActualMinutes ?? Number(candidate.estimatedMinutes);
-      } else if (nextStatus === TASK_STATUS.PENDING) {
+      } else if (
+        nextStatus === TASK_STATUS.PENDING &&
+        existing.status !== TASK_STATUS.PENDING
+      ) {
         nextCompletedAt = null;
       }
 
@@ -182,7 +229,7 @@ export async function PATCH(request, context) {
 
       for (const dateKey of affectedDates) {
         if (isValidDateKey(dateKey)) {
-          await syncDailyActivityForDate(tx, dateKey, settings);
+          await syncDailyActivityForDate(tx, userId, dateKey, settings);
         }
       }
 
@@ -190,7 +237,7 @@ export async function PATCH(request, context) {
     });
 
     const activities = await withTransientDbRetry(() =>
-      getAllActivities(prisma)
+      getAllActivities(prisma, userId)
     );
     revalidatePath("/", "layout");
     return NextResponse.json({ task: updatedTask, activities });
@@ -199,17 +246,20 @@ export async function PATCH(request, context) {
   }
 }
 
-export async function DELETE(_request, context) {
+export async function DELETE(request, context) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { id } = await context.params;
   if (!isValidId(id)) return jsonError("Invalid task ID.", 400);
 
   try {
     const settings = await withTransientDbRetry(() =>
-      ensureUserSettings(prisma)
+      ensureUserSettings(prisma, userId)
     );
 
     await runDbTransaction(async (tx) => {
-      const existing = await tx.task.findUnique({ where: { id } });
+      const existing = await tx.task.findFirst({ where: { id, userId } });
       if (!existing) {
         throw new AppHttpError("Task not found.", 404);
       }
@@ -222,12 +272,12 @@ export async function DELETE(_request, context) {
       await tx.task.delete({ where: { id } });
 
       if (affectedDateKey) {
-        await syncDailyActivityForDate(tx, affectedDateKey, settings);
+        await syncDailyActivityForDate(tx, userId, affectedDateKey, settings);
       }
     });
 
     const activities = await withTransientDbRetry(() =>
-      getAllActivities(prisma)
+      getAllActivities(prisma, userId)
     );
     revalidatePath("/", "layout");
     return NextResponse.json({ deletedId: id, activities });

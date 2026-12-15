@@ -38,6 +38,7 @@ export type DailyActivitySumAggregateOutputType = {
 
 export type DailyActivityMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   activityDate: Date | null
   completedTaskCount: number | null
   targetTasks: number | null
@@ -48,6 +49,7 @@ export type DailyActivityMinAggregateOutputType = {
 
 export type DailyActivityMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   activityDate: Date | null
   completedTaskCount: number | null
   targetTasks: number | null
@@ -58,6 +60,7 @@ export type DailyActivityMaxAggregateOutputType = {
 
 export type DailyActivityCountAggregateOutputType = {
   id: number
+  userId: number
   activityDate: number
   completedTaskCount: number
   targetTasks: number
@@ -80,6 +83,7 @@ export type DailyActivitySumAggregateInputType = {
 
 export type DailyActivityMinAggregateInputType = {
   id?: true
+  userId?: true
   activityDate?: true
   completedTaskCount?: true
   targetTasks?: true
@@ -90,6 +94,7 @@ export type DailyActivityMinAggregateInputType = {
 
 export type DailyActivityMaxAggregateInputType = {
   id?: true
+  userId?: true
   activityDate?: true
   completedTaskCount?: true
   targetTasks?: true
@@ -100,6 +105,7 @@ export type DailyActivityMaxAggregateInputType = {
 
 export type DailyActivityCountAggregateInputType = {
   id?: true
+  userId?: true
   activityDate?: true
   completedTaskCount?: true
   targetTasks?: true
@@ -197,6 +203,7 @@ export type DailyActivityGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type DailyActivityGroupByOutputType = {
   id: string
+  userId: string
   activityDate: Date
   completedTaskCount: number
   targetTasks: number
@@ -230,39 +237,47 @@ export type DailyActivityWhereInput = {
   OR?: Prisma.DailyActivityWhereInput[]
   NOT?: Prisma.DailyActivityWhereInput | Prisma.DailyActivityWhereInput[]
   id?: Prisma.StringFilter<"DailyActivity"> | string
+  userId?: Prisma.StringFilter<"DailyActivity"> | string
   activityDate?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
   completedTaskCount?: Prisma.IntFilter<"DailyActivity"> | number
   targetTasks?: Prisma.IntFilter<"DailyActivity"> | number
   achieved?: Prisma.BoolFilter<"DailyActivity"> | boolean
   createdAt?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type DailyActivityOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
   completedTaskCount?: Prisma.SortOrder
   targetTasks?: Prisma.SortOrder
   achieved?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type DailyActivityWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  activityDate?: Date | string
+  userId_activityDate?: Prisma.DailyActivityUserIdActivityDateCompoundUniqueInput
   AND?: Prisma.DailyActivityWhereInput | Prisma.DailyActivityWhereInput[]
   OR?: Prisma.DailyActivityWhereInput[]
   NOT?: Prisma.DailyActivityWhereInput | Prisma.DailyActivityWhereInput[]
+  userId?: Prisma.StringFilter<"DailyActivity"> | string
+  activityDate?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
   completedTaskCount?: Prisma.IntFilter<"DailyActivity"> | number
   targetTasks?: Prisma.IntFilter<"DailyActivity"> | number
   achieved?: Prisma.BoolFilter<"DailyActivity"> | boolean
   createdAt?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
-}, "id" | "activityDate">
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+}, "id" | "userId_activityDate">
 
 export type DailyActivityOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
   completedTaskCount?: Prisma.SortOrder
   targetTasks?: Prisma.SortOrder
@@ -281,6 +296,7 @@ export type DailyActivityScalarWhereWithAggregatesInput = {
   OR?: Prisma.DailyActivityScalarWhereWithAggregatesInput[]
   NOT?: Prisma.DailyActivityScalarWhereWithAggregatesInput | Prisma.DailyActivityScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"DailyActivity"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"DailyActivity"> | string
   activityDate?: Prisma.DateTimeWithAggregatesFilter<"DailyActivity"> | Date | string
   completedTaskCount?: Prisma.IntWithAggregatesFilter<"DailyActivity"> | number
   targetTasks?: Prisma.IntWithAggregatesFilter<"DailyActivity"> | number
@@ -297,10 +313,12 @@ export type DailyActivityCreateInput = {
   achieved?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDailyActivitiesInput
 }
 
 export type DailyActivityUncheckedCreateInput = {
   id?: string
+  userId: string
   activityDate: Date | string
   completedTaskCount?: number
   targetTasks?: number
@@ -317,10 +335,12 @@ export type DailyActivityUpdateInput = {
   achieved?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDailyActivitiesNestedInput
 }
 
 export type DailyActivityUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedTaskCount?: Prisma.IntFieldUpdateOperationsInput | number
   targetTasks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -331,6 +351,7 @@ export type DailyActivityUncheckedUpdateInput = {
 
 export type DailyActivityCreateManyInput = {
   id?: string
+  userId: string
   activityDate: Date | string
   completedTaskCount?: number
   targetTasks?: number
@@ -351,6 +372,7 @@ export type DailyActivityUpdateManyMutationInput = {
 
 export type DailyActivityUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedTaskCount?: Prisma.IntFieldUpdateOperationsInput | number
   targetTasks?: Prisma.IntFieldUpdateOperationsInput | number
@@ -359,8 +381,24 @@ export type DailyActivityUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type DailyActivityListRelationFilter = {
+  every?: Prisma.DailyActivityWhereInput
+  some?: Prisma.DailyActivityWhereInput
+  none?: Prisma.DailyActivityWhereInput
+}
+
+export type DailyActivityOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
+export type DailyActivityUserIdActivityDateCompoundUniqueInput = {
+  userId: string
+  activityDate: Date | string
+}
+
 export type DailyActivityCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
   completedTaskCount?: Prisma.SortOrder
   targetTasks?: Prisma.SortOrder
@@ -376,6 +414,7 @@ export type DailyActivityAvgOrderByAggregateInput = {
 
 export type DailyActivityMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
   completedTaskCount?: Prisma.SortOrder
   targetTasks?: Prisma.SortOrder
@@ -386,6 +425,7 @@ export type DailyActivityMaxOrderByAggregateInput = {
 
 export type DailyActivityMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
   completedTaskCount?: Prisma.SortOrder
   targetTasks?: Prisma.SortOrder
@@ -399,44 +439,189 @@ export type DailyActivitySumOrderByAggregateInput = {
   targetTasks?: Prisma.SortOrder
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
+export type DailyActivityCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.DailyActivityCreateWithoutUserInput, Prisma.DailyActivityUncheckedCreateWithoutUserInput> | Prisma.DailyActivityCreateWithoutUserInput[] | Prisma.DailyActivityUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DailyActivityCreateOrConnectWithoutUserInput | Prisma.DailyActivityCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.DailyActivityCreateManyUserInputEnvelope
+  connect?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+}
+
+export type DailyActivityUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.DailyActivityCreateWithoutUserInput, Prisma.DailyActivityUncheckedCreateWithoutUserInput> | Prisma.DailyActivityCreateWithoutUserInput[] | Prisma.DailyActivityUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DailyActivityCreateOrConnectWithoutUserInput | Prisma.DailyActivityCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.DailyActivityCreateManyUserInputEnvelope
+  connect?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+}
+
+export type DailyActivityUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.DailyActivityCreateWithoutUserInput, Prisma.DailyActivityUncheckedCreateWithoutUserInput> | Prisma.DailyActivityCreateWithoutUserInput[] | Prisma.DailyActivityUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DailyActivityCreateOrConnectWithoutUserInput | Prisma.DailyActivityCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.DailyActivityUpsertWithWhereUniqueWithoutUserInput | Prisma.DailyActivityUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.DailyActivityCreateManyUserInputEnvelope
+  set?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  disconnect?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  delete?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  connect?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  update?: Prisma.DailyActivityUpdateWithWhereUniqueWithoutUserInput | Prisma.DailyActivityUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.DailyActivityUpdateManyWithWhereWithoutUserInput | Prisma.DailyActivityUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.DailyActivityScalarWhereInput | Prisma.DailyActivityScalarWhereInput[]
+}
+
+export type DailyActivityUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.DailyActivityCreateWithoutUserInput, Prisma.DailyActivityUncheckedCreateWithoutUserInput> | Prisma.DailyActivityCreateWithoutUserInput[] | Prisma.DailyActivityUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DailyActivityCreateOrConnectWithoutUserInput | Prisma.DailyActivityCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.DailyActivityUpsertWithWhereUniqueWithoutUserInput | Prisma.DailyActivityUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.DailyActivityCreateManyUserInputEnvelope
+  set?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  disconnect?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  delete?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  connect?: Prisma.DailyActivityWhereUniqueInput | Prisma.DailyActivityWhereUniqueInput[]
+  update?: Prisma.DailyActivityUpdateWithWhereUniqueWithoutUserInput | Prisma.DailyActivityUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.DailyActivityUpdateManyWithWhereWithoutUserInput | Prisma.DailyActivityUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.DailyActivityScalarWhereInput | Prisma.DailyActivityScalarWhereInput[]
+}
+
+export type DailyActivityCreateWithoutUserInput = {
+  id?: string
+  activityDate: Date | string
+  completedTaskCount?: number
+  targetTasks?: number
+  achieved?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DailyActivityUncheckedCreateWithoutUserInput = {
+  id?: string
+  activityDate: Date | string
+  completedTaskCount?: number
+  targetTasks?: number
+  achieved?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DailyActivityCreateOrConnectWithoutUserInput = {
+  where: Prisma.DailyActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.DailyActivityCreateWithoutUserInput, Prisma.DailyActivityUncheckedCreateWithoutUserInput>
+}
+
+export type DailyActivityCreateManyUserInputEnvelope = {
+  data: Prisma.DailyActivityCreateManyUserInput | Prisma.DailyActivityCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type DailyActivityUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.DailyActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.DailyActivityUpdateWithoutUserInput, Prisma.DailyActivityUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.DailyActivityCreateWithoutUserInput, Prisma.DailyActivityUncheckedCreateWithoutUserInput>
+}
+
+export type DailyActivityUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.DailyActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.DailyActivityUpdateWithoutUserInput, Prisma.DailyActivityUncheckedUpdateWithoutUserInput>
+}
+
+export type DailyActivityUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.DailyActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.DailyActivityUpdateManyMutationInput, Prisma.DailyActivityUncheckedUpdateManyWithoutUserInput>
+}
+
+export type DailyActivityScalarWhereInput = {
+  AND?: Prisma.DailyActivityScalarWhereInput | Prisma.DailyActivityScalarWhereInput[]
+  OR?: Prisma.DailyActivityScalarWhereInput[]
+  NOT?: Prisma.DailyActivityScalarWhereInput | Prisma.DailyActivityScalarWhereInput[]
+  id?: Prisma.StringFilter<"DailyActivity"> | string
+  userId?: Prisma.StringFilter<"DailyActivity"> | string
+  activityDate?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
+  completedTaskCount?: Prisma.IntFilter<"DailyActivity"> | number
+  targetTasks?: Prisma.IntFilter<"DailyActivity"> | number
+  achieved?: Prisma.BoolFilter<"DailyActivity"> | boolean
+  createdAt?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"DailyActivity"> | Date | string
+}
+
+export type DailyActivityCreateManyUserInput = {
+  id?: string
+  activityDate: Date | string
+  completedTaskCount?: number
+  targetTasks?: number
+  achieved?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DailyActivityUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedTaskCount?: Prisma.IntFieldUpdateOperationsInput | number
+  targetTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  achieved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DailyActivityUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedTaskCount?: Prisma.IntFieldUpdateOperationsInput | number
+  targetTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  achieved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DailyActivityUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedTaskCount?: Prisma.IntFieldUpdateOperationsInput | number
+  targetTasks?: Prisma.IntFieldUpdateOperationsInput | number
+  achieved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
 
 export type DailyActivitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   activityDate?: boolean
   completedTaskCount?: boolean
   targetTasks?: boolean
   achieved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dailyActivity"]>
 
 export type DailyActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   activityDate?: boolean
   completedTaskCount?: boolean
   targetTasks?: boolean
   achieved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dailyActivity"]>
 
 export type DailyActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   activityDate?: boolean
   completedTaskCount?: boolean
   targetTasks?: boolean
   achieved?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dailyActivity"]>
 
 export type DailyActivitySelectScalar = {
   id?: boolean
+  userId?: boolean
   activityDate?: boolean
   completedTaskCount?: boolean
   targetTasks?: boolean
@@ -445,13 +630,25 @@ export type DailyActivitySelectScalar = {
   updatedAt?: boolean
 }
 
-export type DailyActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "activityDate" | "completedTaskCount" | "targetTasks" | "achieved" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyActivity"]>
+export type DailyActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "activityDate" | "completedTaskCount" | "targetTasks" | "achieved" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyActivity"]>
+export type DailyActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type DailyActivityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type DailyActivityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
 
 export type $DailyActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DailyActivity"
-  objects: {}
+  objects: {
+    user: Prisma.$UserPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string
     activityDate: Date
     completedTaskCount: number
     targetTasks: number
@@ -852,6 +1049,7 @@ readonly fields: DailyActivityFieldRefs;
  */
 export interface Prisma__DailyActivityClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -882,6 +1080,7 @@ export interface Prisma__DailyActivityClient<T, Null = never, ExtArgs extends ru
  */
 export interface DailyActivityFieldRefs {
   readonly id: Prisma.FieldRef<"DailyActivity", 'String'>
+  readonly userId: Prisma.FieldRef<"DailyActivity", 'String'>
   readonly activityDate: Prisma.FieldRef<"DailyActivity", 'DateTime'>
   readonly completedTaskCount: Prisma.FieldRef<"DailyActivity", 'Int'>
   readonly targetTasks: Prisma.FieldRef<"DailyActivity", 'Int'>
@@ -905,6 +1104,10 @@ export type DailyActivityFindUniqueArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
+  /**
    * Filter, which DailyActivity to fetch.
    */
   where: Prisma.DailyActivityWhereUniqueInput
@@ -923,6 +1126,10 @@ export type DailyActivityFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Ext
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
+  /**
    * Filter, which DailyActivity to fetch.
    */
   where: Prisma.DailyActivityWhereUniqueInput
@@ -940,6 +1147,10 @@ export type DailyActivityFindFirstArgs<ExtArgs extends runtime.Types.Extensions.
    * Omit specific fields from the DailyActivity
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
   /**
    * Filter, which DailyActivity to fetch.
    */
@@ -989,6 +1200,10 @@ export type DailyActivityFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Exte
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
+  /**
    * Filter, which DailyActivity to fetch.
    */
   where?: Prisma.DailyActivityWhereInput
@@ -1036,6 +1251,10 @@ export type DailyActivityFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the DailyActivity
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
   /**
    * Filter, which DailyActivities to fetch.
    */
@@ -1085,6 +1304,10 @@ export type DailyActivityCreateArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
+  /**
    * The data needed to create a DailyActivity.
    */
   data: Prisma.XOR<Prisma.DailyActivityCreateInput, Prisma.DailyActivityUncheckedCreateInput>
@@ -1118,6 +1341,10 @@ export type DailyActivityCreateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    */
   data: Prisma.DailyActivityCreateManyInput | Prisma.DailyActivityCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1132,6 +1359,10 @@ export type DailyActivityUpdateArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the DailyActivity
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
   /**
    * The data needed to update a DailyActivity.
    */
@@ -1184,6 +1415,10 @@ export type DailyActivityUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    * Limit how many DailyActivities to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1198,6 +1433,10 @@ export type DailyActivityUpsertArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the DailyActivity
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
   /**
    * The filter to search for the DailyActivity to update in case it exists.
    */
@@ -1224,6 +1463,10 @@ export type DailyActivityDeleteArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the DailyActivity
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
   /**
    * Filter which DailyActivity to delete.
    */
@@ -1256,4 +1499,8 @@ export type DailyActivityDefaultArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the DailyActivity
    */
   omit?: Prisma.DailyActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyActivityInclude<ExtArgs> | null
 }

@@ -8,8 +8,14 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/User.ts'
+export type * from './models/Session.ts'
+export type * from './models/Account.ts'
+export type * from './models/Verification.ts'
 export type * from './models/Subject.ts'
 export type * from './models/Task.ts'
 export type * from './models/UserSettings.ts'
 export type * from './models/DailyActivity.ts'
+export type * from './models/RestDay.ts'
+export type * from './models/Event.ts'
 export type * from './commonInputTypes.ts'

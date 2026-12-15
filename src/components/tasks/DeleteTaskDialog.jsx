@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { TASK_STATUS } from "@/lib/constants";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 
 export function DeleteTaskDialog({ task, isOpen, onClose, onConfirm }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const isCompleted = task?.status === TASK_STATUS.COMPLETED;
 
   const handleConfirm = async () => {
     if (submitting) return;
@@ -42,6 +45,11 @@ export function DeleteTaskDialog({ task, isOpen, onClose, onConfirm }) {
       variant="danger"
       confirmDisabled={submitting}
     >
+      {isCompleted && (
+        <div className="rounded-xl border border-[var(--accent-orange)]/30 bg-[var(--accent-orange)]/10 px-3 py-2 text-xs text-[var(--accent-orange-text)]">
+          This task is marked completed. Deleting it will update the completed count and recalculate streak/analytics records for its completion date.
+        </div>
+      )}
       {error && (
         <p className="text-xs text-[#E5486D] dark:text-[#F08AB7]">{error}</p>
       )}

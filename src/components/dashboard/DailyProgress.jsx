@@ -1,36 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { CheckCircle2, Settings2, Target } from "lucide-react";
+import { CheckCircle2, Coffee, Settings2, Target } from "lucide-react";
 import { useApp } from "@/context/AppProvider";
 import { Card, CardHeader } from "@/components/common/Card";
 import { Badge } from "@/components/common/Badge";
 import { ProgressBar } from "@/components/common/ProgressBar";
 
 export function DailyProgress() {
-  const { streakMetrics } = useApp();
+  const { streakMetrics, dashboardStats } = useApp();
   const {
     completedToday,
     dailyTarget,
     remainingForGoal,
     goalMet,
     goalProgressPercent,
+    isTodayRestDay,
+    todayRestInfo,
   } = streakMetrics;
+
+  const { totalToday, completedTodayScheduled } = dashboardStats;
 
   return (
     <Card>
       <CardHeader
         title="Daily Progress"
-        subtitle="Counts all tasks completed today toward your streak target"
+        subtitle="Daily goal measures completed tasks vs. your target, separate from total scheduled tasks"
         action={
           <Badge
             className={
-              goalMet
+              isTodayRestDay
+                ? "bg-[var(--accent-purple)]/15 text-[var(--accent-indigo)] border-[var(--accent-purple)]/30"
+                : goalMet
                 ? "bg-[var(--accent-green)]/12 text-[var(--accent-green-text)] border-[var(--accent-green)]/25"
                 : "bg-[var(--accent-blue)]/12 text-[var(--accent-blue)] border-[var(--accent-blue)]/25"
             }
           >
-            {goalMet ? (
+            {isTodayRestDay ? (
+              <>
+                <Coffee className="h-3 w-3" />
+                Rest Day
+              </>
+            ) : goalMet ? (
               <>
                 <CheckCircle2 className="h-3 w-3" />
                 Goal Achieved
@@ -52,7 +63,7 @@ export function DailyProgress() {
               {completedToday}
             </span>
             <span className="text-sm text-[var(--text-secondary)]">
-              / {dailyTarget} tasks completed today
+              / {dailyTarget} tasks toward daily goal
             </span>
           </div>
           <span className="text-sm font-semibold text-[var(--text-primary)]">
@@ -62,18 +73,30 @@ export function DailyProgress() {
 
         <ProgressBar
           value={goalProgressPercent}
-          color={goalMet ? "var(--accent-green)" : "var(--accent-blue)"}
+          color={
+            isTodayRestDay
+              ? "var(--accent-purple)"
+              : goalMet
+              ? "var(--accent-green)"
+              : "var(--accent-blue)"
+          }
           height="h-3"
           label="Daily study goal progress"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[var(--text-secondary)]">
           <span>
-            {goalMet
-              ? "Today counts as a productive day toward your streak."
+            {isTodayRestDay
+              ? `Today is a scheduled rest day${
+                  todayRestInfo?.reason ? ` (${todayRestInfo.reason})` : ""
+                }. Your streak is protected.`
+              : goalMet
+              ? completedToday > dailyTarget
+                ? `Goal achieved (+${completedToday - dailyTarget} extra completed today).`
+                : "Today counts as a productive day toward your streak."
               : `Complete ${remainingForGoal} more task${
                   remainingForGoal === 1 ? "" : "s"
-                } today to hit your daily goal.`}
+                } today to achieve your daily goal (${completedTodayScheduled}/${totalToday} scheduled tasks done).`}
           </span>
 
           <Link

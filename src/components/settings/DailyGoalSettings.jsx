@@ -26,8 +26,7 @@ export function DailyGoalSettings({ dailyTarget, streakMetrics, onChangeTarget }
               Minimum completed tasks per day
             </p>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Changes immediately recalculate your Dashboard goal progress,
-              heatmap intensity, and streaks.
+              Changes apply to today and future dates while preserving past days&apos; historical target records.
             </p>
           </div>
         </div>
@@ -77,7 +76,7 @@ export function DailyGoalSettings({ dailyTarget, streakMetrics, onChangeTarget }
           {streakMetrics.currentStreak === 1 ? "" : "s"}
         </span>
         <span>
-          Productive Days with target {dailyTarget}:{" "}
+          Total productive days:{" "}
           <strong className="text-[var(--text-primary)]">
             {streakMetrics.totalProductiveDays}
           </strong>

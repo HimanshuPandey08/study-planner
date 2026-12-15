@@ -3,9 +3,10 @@
 import {
   CalendarCheck2,
   CheckCircle2,
-  Clock,
+  Coffee,
+  ListTodo,
   Percent,
-  Zap,
+  Target,
 } from "lucide-react";
 
 export function StatisticsCards({ analytics, rangeLabel }) {
@@ -13,47 +14,45 @@ export function StatisticsCards({ analytics, rangeLabel }) {
     {
       label: "Completed Tasks",
       value: analytics.totalCompletedTasks,
-      subtext: `Of ${analytics.totalTasksCreated} total (${analytics.totalPendingTasks} pending)`,
+      subtext: `In ${rangeLabel.toLowerCase()}`,
       icon: CheckCircle2,
       bg: "bg-[var(--accent-blue)]/12",
       color: "text-[var(--accent-blue)]",
     },
     {
-      label: "Total Study Hours",
-      value: `${analytics.totalStudyHours}h`,
-      subtext: `${analytics.totalStudyMinutes} minutes logged`,
-      icon: Clock,
+      label: "Scheduled Tasks",
+      value: analytics.totalScheduledTasks,
+      subtext: `${analytics.totalPendingTasks} pending overall`,
+      icon: ListTodo,
       bg: "bg-[var(--accent-indigo)]/12",
       color: "text-[var(--accent-indigo)]",
     },
     {
-      label: "Avg / Productive Day",
-      value: analytics.avgTasksPerProductiveDay,
-      subtext: "Tasks on productive days",
-      icon: Zap,
-      bg: "bg-[var(--accent-orange)]/12",
-      color: "text-[var(--accent-orange)]",
-    },
-    {
-      label: "Productive Days",
-      value: analytics.productiveDays,
-      subtext: `In ${rangeLabel.toLowerCase()}`,
-      icon: CalendarCheck2,
+      label: "Daily Goal Rate",
+      value: `${analytics.dailyGoalAchievementRate}%`,
+      subtext: `${analytics.productiveDays} achieved • ${analytics.missedDays} missed`,
+      icon: Target,
       bg: "bg-[var(--accent-green)]/12",
       color: "text-[var(--accent-green)]",
     },
     {
-      label: "Completion Rate",
+      label: "Task Completion Rate",
       value: `${analytics.completionRate}%`,
       subtext:
         analytics.totalOverdueTasks > 0
-          ? `${analytics.totalOverdueTasks} overdue task${
-              analytics.totalOverdueTasks === 1 ? "" : "s"
-            }`
-          : "No overdue tasks",
+          ? `${analytics.totalOverdueTasks} overdue`
+          : "Due scheduled tasks",
       icon: Percent,
-      bg: "bg-[var(--accent-pink)]/12",
-      color: "text-[var(--accent-pink-text)]",
+      bg: "bg-[var(--accent-orange)]/12",
+      color: "text-[var(--accent-orange)]",
+    },
+    {
+      label: "Rest Days",
+      value: analytics.restDaysCount,
+      subtext: `${analytics.avgTasksPerProductiveDay} avg tasks on productive days`,
+      icon: analytics.restDaysCount > 0 ? Coffee : CalendarCheck2,
+      bg: "bg-[var(--accent-purple)]/15",
+      color: "text-[var(--accent-indigo)]",
     },
   ];
 

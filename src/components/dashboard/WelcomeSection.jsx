@@ -5,10 +5,11 @@ import { formatDisplayDate, getGreetingForHour } from "@/lib/date-utils";
 import { useApp } from "@/context/AppProvider";
 
 export function WelcomeSection() {
-  const { currentHour, todayKey, settings, streakMetrics, dashboardStats } =
+  const { user, currentHour, todayKey, settings, streakMetrics, dashboardStats } =
     useApp();
 
   const greeting = getGreetingForHour(currentHour);
+  const firstName = user?.name?.trim()?.split(/\s+/)[0] || null;
   const formattedDate = formatDisplayDate(todayKey, settings.dateFormat, {
     includeWeekday: true,
   });
@@ -30,7 +31,7 @@ export function WelcomeSection() {
           <span>{formattedDate}</span>
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight">
-          {greeting}, Welcome back!
+          {firstName ? `${greeting}, ${firstName}!` : `${greeting}, Welcome back!`}
         </h2>
         <p className="mt-1 text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
           {subtitle}

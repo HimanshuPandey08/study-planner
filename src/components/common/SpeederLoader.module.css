@@ -1,0 +1,292 @@
+.stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.scene {
+  position: relative;
+  width: 240px;
+  height: 112px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speeder {
+  position: relative;
+  width: 140px;
+  height: 44px;
+  margin-left: -18px;
+  animation: speederJitter 0.42s linear infinite;
+}
+
+.fin {
+  position: absolute;
+  top: 4px;
+  left: 56px;
+  width: 34px;
+  height: 5px;
+  border-radius: 2px 10px 1px 0;
+  background: var(--accent-indigo);
+}
+
+.exhaust {
+  position: absolute;
+  left: 0;
+  width: 28px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: var(--accent-blue);
+}
+
+.exhaust1 {
+  top: 0;
+  animation: fazer1 0.22s linear infinite;
+}
+
+.exhaust2 {
+  top: 3px;
+  animation: fazer2 0.4s linear infinite;
+}
+
+.exhaust3 {
+  top: 1px;
+  animation: fazer3 0.4s linear infinite;
+  animation-delay: -1s;
+}
+
+.exhaust4 {
+  top: 4px;
+  animation: fazer4 0.9s linear infinite;
+  animation-delay: -1s;
+}
+
+.base {
+  position: relative;
+  top: 22px;
+}
+
+.hull {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-right: 98px solid var(--accent-blue);
+  border-bottom: 6px solid transparent;
+}
+
+.hull::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  right: -108px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-indigo);
+}
+
+.hull::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  right: -96px;
+  width: 0;
+  height: 0;
+  border-top: 0 solid transparent;
+  border-right: 54px solid var(--accent-blue);
+  border-bottom: 16px solid transparent;
+}
+
+.canopy {
+  position: absolute;
+  top: -15px;
+  right: -25px;
+  width: 20px;
+  height: 12px;
+  border-radius: 20px 20px 0 0;
+  background: var(--text-primary);
+  transform: rotate(-40deg);
+}
+
+.canopy::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 0 0 0 2px;
+  background: var(--text-primary);
+  transform: rotate(40deg);
+  transform-origin: 50% 50%;
+}
+
+.longFazers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.streak {
+  position: absolute;
+  height: 2px;
+  width: 22%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-blue) 60%,
+    var(--accent-indigo) 100%
+  );
+  opacity: 0.45;
+}
+
+.streak1 {
+  top: 20%;
+  animation: lf1 0.65s linear infinite;
+  animation-delay: -5s;
+}
+
+.streak2 {
+  top: 42%;
+  animation: lf2 0.85s linear infinite;
+  animation-delay: -1s;
+}
+
+.streak3 {
+  top: 64%;
+  animation: lf3 0.6s linear infinite;
+}
+
+.streak4 {
+  top: 82%;
+  animation: lf4 0.55s linear infinite;
+  animation-delay: -3s;
+}
+
+@keyframes fazer1 {
+  0% {
+    left: 0;
+    opacity: 0.9;
+  }
+  100% {
+    left: -76px;
+    opacity: 0;
+  }
+}
+
+@keyframes fazer2 {
+  0% {
+    left: 0;
+    opacity: 0.9;
+  }
+  100% {
+    left: -96px;
+    opacity: 0;
+  }
+}
+
+@keyframes fazer3 {
+  0% {
+    left: 0;
+    opacity: 0.85;
+  }
+  100% {
+    left: -52px;
+    opacity: 0;
+  }
+}
+
+@keyframes fazer4 {
+  0% {
+    left: 0;
+    opacity: 0.85;
+  }
+  100% {
+    left: -130px;
+    opacity: 0;
+  }
+}
+
+@keyframes speederJitter {
+  0% {
+    transform: translate(2px, 1px) rotate(0deg);
+  }
+  20% {
+    transform: translate(-2px, 0px) rotate(1deg);
+  }
+  40% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+  60% {
+    transform: translate(-1px, 1px) rotate(0deg);
+  }
+  80% {
+    transform: translate(-2px, -1px) rotate(1deg);
+  }
+  100% {
+    transform: translate(1px, -1px) rotate(-1deg);
+  }
+}
+
+@keyframes lf1 {
+  0% {
+    left: 160%;
+  }
+  100% {
+    left: -120%;
+    opacity: 0;
+  }
+}
+
+@keyframes lf2 {
+  0% {
+    left: 160%;
+  }
+  100% {
+    left: -120%;
+    opacity: 0;
+  }
+}
+
+@keyframes lf3 {
+  0% {
+    left: 160%;
+  }
+  100% {
+    left: -80%;
+    opacity: 0;
+  }
+}
+
+@keyframes lf4 {
+  0% {
+    left: 160%;
+  }
+  100% {
+    left: -80%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speeder,
+  .exhaust1,
+  .exhaust2,
+  .exhaust3,
+  .exhaust4,
+  .streak1,
+  .streak2,
+  .streak3,
+  .streak4 {
+    animation: none !important;
+  }
+
+  .exhaust,
+  .streak {
+    opacity: 0.25;
+  }
+}

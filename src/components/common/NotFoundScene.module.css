@@ -1,0 +1,456 @@
+.sceneWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(7rem, 22vw, 13.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--accent-blue);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.stageScale {
+  position: relative;
+  width: 500px;
+  height: 300px;
+  transform: scale(0.84);
+  transform-origin: center center;
+}
+
+@media (max-width: 520px) {
+  .sceneWrapper {
+    height: 220px;
+  }
+
+  .stageScale {
+    transform: scale(0.62);
+  }
+}
+
+.container {
+  position: relative;
+  width: 500px;
+  height: 300px;
+}
+
+.container::after {
+  content: "";
+  position: absolute;
+  left: 80px;
+  bottom: 40px;
+  width: 350px;
+  height: 12px;
+  border-radius: 12px;
+  background-color: var(--accent-indigo);
+  opacity: 0.14;
+  animation: shadowAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+  animation-delay: 0.1s;
+}
+
+.caveman {
+  position: absolute;
+  width: 250px;
+  height: 300px;
+}
+
+.caveman:nth-child(1) {
+  right: 20px;
+}
+
+.caveman:nth-child(2) {
+  left: 20px;
+  transform: rotateY(180deg);
+}
+
+.head {
+  position: absolute;
+  top: 25px;
+  left: 60px;
+  width: 65px;
+  height: 140px;
+  border-radius: 50px;
+  background-color: #1c2742;
+}
+
+.head::before,
+.head::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  width: 7px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: #1c2742;
+}
+
+.head::before {
+  left: 30px;
+  transform: rotate(-20deg);
+}
+
+.head::after {
+  left: 35px;
+  transform: rotate(20deg);
+}
+
+.eye {
+  position: absolute;
+  top: 40px;
+  left: 45%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 16px;
+  border-radius: 50px;
+  background-color: #eab08c;
+}
+
+.eye::before,
+.eye::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #13242c;
+}
+
+.eye::after {
+  left: 5px;
+}
+
+.eye::before {
+  right: 9px;
+}
+
+.nose {
+  position: absolute;
+  top: 12px;
+  left: 45%;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 35px;
+  border-radius: 10px;
+  border-left: 8px solid rgba(19, 36, 44, 0.12);
+  background-color: #d9766c;
+  box-sizing: border-box;
+}
+
+.shape {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.circle {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+
+.circle::before,
+.circle::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.circle::after {
+  top: 10px;
+  left: 50px;
+}
+
+.circle::before {
+  top: 45px;
+  left: 60px;
+}
+
+.circle:nth-child(1) {
+  top: 80px;
+  left: -12px;
+}
+
+.circle:nth-child(2) {
+  top: 0;
+  right: 10px;
+  transform: rotate(90deg);
+}
+
+.circle:nth-child(2)::after {
+  top: 10px;
+  left: 65px;
+}
+
+.circle:nth-child(2)::before {
+  display: none;
+}
+
+.caveman:nth-child(1) .shape {
+  background-color: #4f7df3;
+}
+
+.caveman:nth-child(1) .shape .circle,
+.caveman:nth-child(1) .shape .circle::before,
+.caveman:nth-child(1) .shape .circle::after {
+  background-color: #3659b8;
+}
+
+.caveman:nth-child(2) .shape {
+  background-color: #6366f1;
+}
+
+.caveman:nth-child(2) .shape .circle,
+.caveman:nth-child(2) .shape .circle::before,
+.caveman:nth-child(2) .shape .circle::after {
+  background-color: #4338ca;
+}
+
+.armRight {
+  position: absolute;
+  top: 80px;
+  left: 135px;
+  width: 60px;
+  height: 180px;
+  border-radius: 50px;
+  border-left: 8px solid rgba(19, 36, 44, 0.12);
+  background-color: #eab08c;
+  box-sizing: border-box;
+  transform-origin: 30px 30px;
+  z-index: 1;
+}
+
+.club {
+  position: absolute;
+  top: 120px;
+  left: -60px;
+  width: 20px;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 110px solid #334155;
+  transform: rotate(70deg);
+}
+
+.club::before,
+.club::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  border-radius: 50%;
+  background-color: #334155;
+}
+
+.club::after {
+  top: -10px;
+  width: 20px;
+  height: 20px;
+}
+
+.club::before {
+  top: 90px;
+  left: -10px;
+  width: 40px;
+  height: 40px;
+}
+
+.leg {
+  position: absolute;
+  top: 200px;
+  width: 10px;
+  height: 55px;
+  border-radius: 10px;
+}
+
+.leg::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.foot {
+  position: absolute;
+  top: 30px;
+  left: -38px;
+  width: 50px;
+  height: 25px;
+  border-radius: 25px 25px 0 0;
+}
+
+.fingers,
+.foot::before,
+.foot::after,
+.fingers::after {
+  position: absolute;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #eab08c;
+  transform-origin: bottom;
+}
+
+.foot::after {
+  content: "";
+  left: -6px;
+}
+
+.foot::before {
+  content: "";
+  left: 8px;
+  transform: scale(0.6);
+}
+
+.fingers {
+  left: 15px;
+  transform: scale(0.6);
+}
+
+.fingers::after {
+  content: "";
+  left: 11px;
+}
+
+.leg:nth-child(1) {
+  left: 95px;
+  background-color: #b2524d;
+}
+
+.leg:nth-child(1)::after,
+.leg:nth-child(1) .foot,
+.leg:nth-child(1) .foot::after {
+  background-color: #b2524d;
+}
+
+.leg:nth-child(1) .foot::before {
+  display: none;
+}
+
+.leg:nth-child(2) {
+  left: 115px;
+  background-color: #d9766c;
+}
+
+.leg:nth-child(2)::after,
+.leg:nth-child(2) .foot {
+  background-color: #d9766c;
+}
+
+.caveman:nth-child(1) .armRight {
+  animation: armAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+}
+
+.caveman:nth-child(2) .armRight {
+  animation: armAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+  animation-delay: 0.6s;
+}
+
+.caveman:nth-child(2) .head {
+  animation: headAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+}
+
+.caveman:nth-child(1) .head {
+  animation: headAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+  animation-delay: 0.6s;
+}
+
+.caveman:nth-child(2) .eye::before,
+.caveman:nth-child(2) .eye::after {
+  animation: eyeAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+}
+
+.caveman:nth-child(1) .eye::before,
+.caveman:nth-child(1) .eye::after {
+  animation: eyeAnima 1.2s infinite cubic-bezier(0.55, 0.01, 0.16, 1.34);
+  animation-delay: 0.6s;
+}
+
+@keyframes armAnima {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes headAnima {
+  0%,
+  42% {
+    top: 25px;
+  }
+  45% {
+    top: 50px;
+  }
+  100% {
+    top: 25px;
+  }
+}
+
+@keyframes eyeAnima {
+  0%,
+  42% {
+    height: 5px;
+  }
+  45% {
+    height: 1px;
+  }
+  100% {
+    height: 5px;
+  }
+}
+
+@keyframes shadowAnima {
+  0%,
+  50%,
+  100% {
+    width: 350px;
+    left: 80px;
+  }
+  25% {
+    width: 450px;
+    left: 80px;
+  }
+  75% {
+    width: 450px;
+    left: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container::after,
+  .caveman .armRight,
+  .caveman .head,
+  .caveman .eye::before,
+  .caveman .eye::after {
+    animation: none !important;
+  }
+}

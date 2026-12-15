@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import {
   formatDisplayDate,
   formatMonthYear,
@@ -21,6 +21,7 @@ export function CalendarHeader({
   onNext,
   onToday,
   onAddTask,
+  onAddEvent,
 }) {
   const { year, monthIndex } = parseDateKey(selectedDate);
 
@@ -106,10 +107,18 @@ export function CalendarHeader({
           })}
         </div>
 
-        <Button size="md" onClick={onAddTask}>
-          <Plus className="h-4 w-4" />
-          Add Task
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="md" variant="secondary" onClick={onAddEvent}>
+            <CalendarPlus className="h-4 w-4" />
+            <span className="hidden sm:inline">Add Event</span>
+            <span className="sm:hidden">Event</span>
+          </Button>
+          <Button size="md" onClick={onAddTask}>
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">Add Task</span>
+            <span className="sm:hidden">Task</span>
+          </Button>
+        </div>
       </div>
     </div>
   );

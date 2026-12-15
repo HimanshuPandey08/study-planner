@@ -1,17 +1,29 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { BarChart3, CalendarPlus } from "lucide-react";
 import { ANALYTICS_RANGES } from "@/lib/constants";
 import { computeAnalyticsData } from "@/lib/analytics-utils";
 import { useApp } from "@/context/AppProvider";
+import { Card } from "@/components/common/Card";
+import { EmptyState } from "@/components/common/EmptyState";
 import { StreakCard } from "./StreakCard";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { StatisticsCards } from "./StatisticsCards";
 import { ProductivityCharts } from "./ProductivityCharts";
 
 export function AnalyticsWorkspace() {
-  const { tasks, subjects, activities, todayKey, settings, streakMetrics } =
-    useApp();
+  const {
+    tasks,
+    subjects,
+    activities,
+    restDays,
+    todayKey,
+    settings,
+    streakMetrics,
+    openTaskModal,
+  } = useApp();
   const [range, setRange] = useState("30d");
 
   const activeRangeMeta =
@@ -26,7 +38,9 @@ export function AnalyticsWorkspace() {
         range,
         dailyTarget: settings.dailyTarget,
         timezone: settings.timezone,
+        startOfWeek: settings.startOfWeek,
         activities,
+        restDays,
       }),
     [
       tasks,
@@ -35,7 +49,9 @@ export function AnalyticsWorkspace() {
       range,
       settings.dailyTarget,
       settings.timezone,
+      settings.startOfWeek,
       activities,
+      restDays,
     ]
   );
 
@@ -48,7 +64,7 @@ export function AnalyticsWorkspace() {
             Consistency & Study Analytics
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
-            All metrics update live as tasks are completed, reopened, or added.
+            Server-verified completion metrics, rest-day tracking, and historical goal snapshots.
           </p>
         </div>
 
@@ -81,26 +97,57 @@ export function AnalyticsWorkspace() {
 
       <StreakCard streakMetrics={streakMetrics} />
 
-      <StatisticsCards
-        analytics={analytics}
-        rangeLabel={activeRangeMeta.label}
-      />
+      {!analytics.hasAnyData ? (
+        <Card>
+          <EmptyState
+            icon={BarChart3}
+            title="No study analytics yet"
+            description="Schedule and complete study tasks to build your productivity heatmap, daily goal achievement rates, and weekly/monthly trends."
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => openTaskModal({ defaultDate: todayKey })}
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white cursor-pointer"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" />
+                  Schedule Today&apos;s First Task
+                </button>
+                <Link
+                  href="/settings"
+                  className="inline-flex items-center h-9 px-4 rounded-xl text-xs font-medium border border-[var(--border-subtle)] bg-[var(--surface-secondary)] text-[var(--text-primary)] hover:border-[var(--border-hover)]"
+                >
+                  Configure Daily Target
+                </Link>
+              </div>
+            }
+          />
+        </Card>
+      ) : (
+        <>
+          <StatisticsCards
+            analytics={analytics}
+            rangeLabel={activeRangeMeta.label}
+          />
 
-      <ActivityHeatmap
-        tasks={tasks}
-        activities={activities}
-        todayKey={todayKey}
-        dailyTarget={settings.dailyTarget}
-        timezone={settings.timezone}
-        startOfWeek={settings.startOfWeek}
-        dateFormat={settings.dateFormat}
-      />
+          <ActivityHeatmap
+            tasks={tasks}
+            activities={activities}
+            restDays={restDays}
+            todayKey={todayKey}
+            dailyTarget={settings.dailyTarget}
+            timezone={settings.timezone}
+            startOfWeek={settings.startOfWeek}
+            dateFormat={settings.dateFormat}
+          />
 
-      <ProductivityCharts
-        analytics={analytics}
-        dailyTarget={settings.dailyTarget}
-        rangeLabel={activeRangeMeta.label}
-      />
+          <ProductivityCharts
+            analytics={analytics}
+            dailyTarget={settings.dailyTarget}
+            rangeLabel={activeRangeMeta.label}
+          />
+        </>
+      )}
     </div>
   );
 }

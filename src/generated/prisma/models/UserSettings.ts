@@ -36,6 +36,7 @@ export type UserSettingsSumAggregateOutputType = {
 
 export type UserSettingsMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   dailyTarget: number | null
   theme: $Enums.ThemePreference | null
   timezone: string | null
@@ -47,6 +48,7 @@ export type UserSettingsMinAggregateOutputType = {
 
 export type UserSettingsMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   dailyTarget: number | null
   theme: $Enums.ThemePreference | null
   timezone: string | null
@@ -58,6 +60,7 @@ export type UserSettingsMaxAggregateOutputType = {
 
 export type UserSettingsCountAggregateOutputType = {
   id: number
+  userId: number
   dailyTarget: number
   theme: number
   timezone: number
@@ -79,6 +82,7 @@ export type UserSettingsSumAggregateInputType = {
 
 export type UserSettingsMinAggregateInputType = {
   id?: true
+  userId?: true
   dailyTarget?: true
   theme?: true
   timezone?: true
@@ -90,6 +94,7 @@ export type UserSettingsMinAggregateInputType = {
 
 export type UserSettingsMaxAggregateInputType = {
   id?: true
+  userId?: true
   dailyTarget?: true
   theme?: true
   timezone?: true
@@ -101,6 +106,7 @@ export type UserSettingsMaxAggregateInputType = {
 
 export type UserSettingsCountAggregateInputType = {
   id?: true
+  userId?: true
   dailyTarget?: true
   theme?: true
   timezone?: true
@@ -199,6 +205,7 @@ export type UserSettingsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type UserSettingsGroupByOutputType = {
   id: string
+  userId: string
   dailyTarget: number
   theme: $Enums.ThemePreference
   timezone: string
@@ -233,6 +240,7 @@ export type UserSettingsWhereInput = {
   OR?: Prisma.UserSettingsWhereInput[]
   NOT?: Prisma.UserSettingsWhereInput | Prisma.UserSettingsWhereInput[]
   id?: Prisma.StringFilter<"UserSettings"> | string
+  userId?: Prisma.StringFilter<"UserSettings"> | string
   dailyTarget?: Prisma.IntFilter<"UserSettings"> | number
   theme?: Prisma.EnumThemePreferenceFilter<"UserSettings"> | $Enums.ThemePreference
   timezone?: Prisma.StringFilter<"UserSettings"> | string
@@ -240,10 +248,12 @@ export type UserSettingsWhereInput = {
   dateFormat?: Prisma.StringFilter<"UserSettings"> | string
   createdAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type UserSettingsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   dailyTarget?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -251,10 +261,12 @@ export type UserSettingsOrderByWithRelationInput = {
   dateFormat?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  userId?: string
   AND?: Prisma.UserSettingsWhereInput | Prisma.UserSettingsWhereInput[]
   OR?: Prisma.UserSettingsWhereInput[]
   NOT?: Prisma.UserSettingsWhereInput | Prisma.UserSettingsWhereInput[]
@@ -265,10 +277,12 @@ export type UserSettingsWhereUniqueInput = Prisma.AtLeast<{
   dateFormat?: Prisma.StringFilter<"UserSettings"> | string
   createdAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserSettings"> | Date | string
-}, "id">
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+}, "id" | "userId">
 
 export type UserSettingsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   dailyTarget?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -288,6 +302,7 @@ export type UserSettingsScalarWhereWithAggregatesInput = {
   OR?: Prisma.UserSettingsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.UserSettingsScalarWhereWithAggregatesInput | Prisma.UserSettingsScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
   dailyTarget?: Prisma.IntWithAggregatesFilter<"UserSettings"> | number
   theme?: Prisma.EnumThemePreferenceWithAggregatesFilter<"UserSettings"> | $Enums.ThemePreference
   timezone?: Prisma.StringWithAggregatesFilter<"UserSettings"> | string
@@ -306,10 +321,12 @@ export type UserSettingsCreateInput = {
   dateFormat?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSettingsInput
 }
 
 export type UserSettingsUncheckedCreateInput = {
   id?: string
+  userId: string
   dailyTarget?: number
   theme?: $Enums.ThemePreference
   timezone?: string
@@ -328,10 +345,12 @@ export type UserSettingsUpdateInput = {
   dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSettingsNestedInput
 }
 
 export type UserSettingsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   dailyTarget?: Prisma.IntFieldUpdateOperationsInput | number
   theme?: Prisma.EnumThemePreferenceFieldUpdateOperationsInput | $Enums.ThemePreference
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -343,6 +362,7 @@ export type UserSettingsUncheckedUpdateInput = {
 
 export type UserSettingsCreateManyInput = {
   id?: string
+  userId: string
   dailyTarget?: number
   theme?: $Enums.ThemePreference
   timezone?: string
@@ -365,6 +385,7 @@ export type UserSettingsUpdateManyMutationInput = {
 
 export type UserSettingsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   dailyTarget?: Prisma.IntFieldUpdateOperationsInput | number
   theme?: Prisma.EnumThemePreferenceFieldUpdateOperationsInput | $Enums.ThemePreference
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -374,8 +395,14 @@ export type UserSettingsUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type UserSettingsNullableScalarRelationFilter = {
+  is?: Prisma.UserSettingsWhereInput | null
+  isNot?: Prisma.UserSettingsWhereInput | null
+}
+
 export type UserSettingsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   dailyTarget?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -391,6 +418,7 @@ export type UserSettingsAvgOrderByAggregateInput = {
 
 export type UserSettingsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   dailyTarget?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -402,6 +430,7 @@ export type UserSettingsMaxOrderByAggregateInput = {
 
 export type UserSettingsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   dailyTarget?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
@@ -415,6 +444,38 @@ export type UserSettingsSumOrderByAggregateInput = {
   dailyTarget?: Prisma.SortOrder
 }
 
+export type UserSettingsCreateNestedOneWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.UserSettingsCreateWithoutUserInput, Prisma.UserSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.UserSettingsCreateOrConnectWithoutUserInput
+  connect?: Prisma.UserSettingsWhereUniqueInput
+}
+
+export type UserSettingsUncheckedCreateNestedOneWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.UserSettingsCreateWithoutUserInput, Prisma.UserSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.UserSettingsCreateOrConnectWithoutUserInput
+  connect?: Prisma.UserSettingsWhereUniqueInput
+}
+
+export type UserSettingsUpdateOneWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.UserSettingsCreateWithoutUserInput, Prisma.UserSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.UserSettingsCreateOrConnectWithoutUserInput
+  upsert?: Prisma.UserSettingsUpsertWithoutUserInput
+  disconnect?: Prisma.UserSettingsWhereInput | boolean
+  delete?: Prisma.UserSettingsWhereInput | boolean
+  connect?: Prisma.UserSettingsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserSettingsUpdateToOneWithWhereWithoutUserInput, Prisma.UserSettingsUpdateWithoutUserInput>, Prisma.UserSettingsUncheckedUpdateWithoutUserInput>
+}
+
+export type UserSettingsUncheckedUpdateOneWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.UserSettingsCreateWithoutUserInput, Prisma.UserSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.UserSettingsCreateOrConnectWithoutUserInput
+  upsert?: Prisma.UserSettingsUpsertWithoutUserInput
+  disconnect?: Prisma.UserSettingsWhereInput | boolean
+  delete?: Prisma.UserSettingsWhereInput | boolean
+  connect?: Prisma.UserSettingsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserSettingsUpdateToOneWithWhereWithoutUserInput, Prisma.UserSettingsUpdateWithoutUserInput>, Prisma.UserSettingsUncheckedUpdateWithoutUserInput>
+}
+
 export type EnumThemePreferenceFieldUpdateOperationsInput = {
   set?: $Enums.ThemePreference
 }
@@ -423,10 +484,71 @@ export type EnumWeekStartFieldUpdateOperationsInput = {
   set?: $Enums.WeekStart
 }
 
+export type UserSettingsCreateWithoutUserInput = {
+  id?: string
+  dailyTarget?: number
+  theme?: $Enums.ThemePreference
+  timezone?: string
+  weekStartsOn?: $Enums.WeekStart
+  dateFormat?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserSettingsUncheckedCreateWithoutUserInput = {
+  id?: string
+  dailyTarget?: number
+  theme?: $Enums.ThemePreference
+  timezone?: string
+  weekStartsOn?: $Enums.WeekStart
+  dateFormat?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type UserSettingsCreateOrConnectWithoutUserInput = {
+  where: Prisma.UserSettingsWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserSettingsCreateWithoutUserInput, Prisma.UserSettingsUncheckedCreateWithoutUserInput>
+}
+
+export type UserSettingsUpsertWithoutUserInput = {
+  update: Prisma.XOR<Prisma.UserSettingsUpdateWithoutUserInput, Prisma.UserSettingsUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.UserSettingsCreateWithoutUserInput, Prisma.UserSettingsUncheckedCreateWithoutUserInput>
+  where?: Prisma.UserSettingsWhereInput
+}
+
+export type UserSettingsUpdateToOneWithWhereWithoutUserInput = {
+  where?: Prisma.UserSettingsWhereInput
+  data: Prisma.XOR<Prisma.UserSettingsUpdateWithoutUserInput, Prisma.UserSettingsUncheckedUpdateWithoutUserInput>
+}
+
+export type UserSettingsUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dailyTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  theme?: Prisma.EnumThemePreferenceFieldUpdateOperationsInput | $Enums.ThemePreference
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  weekStartsOn?: Prisma.EnumWeekStartFieldUpdateOperationsInput | $Enums.WeekStart
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type UserSettingsUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dailyTarget?: Prisma.IntFieldUpdateOperationsInput | number
+  theme?: Prisma.EnumThemePreferenceFieldUpdateOperationsInput | $Enums.ThemePreference
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  weekStartsOn?: Prisma.EnumWeekStartFieldUpdateOperationsInput | $Enums.WeekStart
+  dateFormat?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   dailyTarget?: boolean
   theme?: boolean
   timezone?: boolean
@@ -434,10 +556,12 @@ export type UserSettingsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   dateFormat?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSettings"]>
 
 export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   dailyTarget?: boolean
   theme?: boolean
   timezone?: boolean
@@ -445,10 +569,12 @@ export type UserSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   dateFormat?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSettings"]>
 
 export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   dailyTarget?: boolean
   theme?: boolean
   timezone?: boolean
@@ -456,10 +582,12 @@ export type UserSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   dateFormat?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSettings"]>
 
 export type UserSettingsSelectScalar = {
   id?: boolean
+  userId?: boolean
   dailyTarget?: boolean
   theme?: boolean
   timezone?: boolean
@@ -469,13 +597,25 @@ export type UserSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dailyTarget" | "theme" | "timezone" | "weekStartsOn" | "dateFormat" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "dailyTarget" | "theme" | "timezone" | "weekStartsOn" | "dateFormat" | "createdAt" | "updatedAt", ExtArgs["result"]["userSettings"]>
+export type UserSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type UserSettingsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type UserSettingsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
 
 export type $UserSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "UserSettings"
-  objects: {}
+  objects: {
+    user: Prisma.$UserPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string
     dailyTarget: number
     theme: $Enums.ThemePreference
     timezone: string
@@ -877,6 +1017,7 @@ readonly fields: UserSettingsFieldRefs;
  */
 export interface Prisma__UserSettingsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -907,6 +1048,7 @@ export interface Prisma__UserSettingsClient<T, Null = never, ExtArgs extends run
  */
 export interface UserSettingsFieldRefs {
   readonly id: Prisma.FieldRef<"UserSettings", 'String'>
+  readonly userId: Prisma.FieldRef<"UserSettings", 'String'>
   readonly dailyTarget: Prisma.FieldRef<"UserSettings", 'Int'>
   readonly theme: Prisma.FieldRef<"UserSettings", 'ThemePreference'>
   readonly timezone: Prisma.FieldRef<"UserSettings", 'String'>
@@ -931,6 +1073,10 @@ export type UserSettingsFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
+  /**
    * Filter, which UserSettings to fetch.
    */
   where: Prisma.UserSettingsWhereUniqueInput
@@ -949,6 +1095,10 @@ export type UserSettingsFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exte
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
+  /**
    * Filter, which UserSettings to fetch.
    */
   where: Prisma.UserSettingsWhereUniqueInput
@@ -966,6 +1116,10 @@ export type UserSettingsFindFirstArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the UserSettings
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
   /**
    * Filter, which UserSettings to fetch.
    */
@@ -1015,6 +1169,10 @@ export type UserSettingsFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Exten
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
+  /**
    * Filter, which UserSettings to fetch.
    */
   where?: Prisma.UserSettingsWhereInput
@@ -1062,6 +1220,10 @@ export type UserSettingsFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the UserSettings
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
   /**
    * Filter, which UserSettings to fetch.
    */
@@ -1111,6 +1273,10 @@ export type UserSettingsCreateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
+  /**
    * The data needed to create a UserSettings.
    */
   data: Prisma.XOR<Prisma.UserSettingsCreateInput, Prisma.UserSettingsUncheckedCreateInput>
@@ -1144,6 +1310,10 @@ export type UserSettingsCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.UserSettingsCreateManyInput | Prisma.UserSettingsCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1158,6 +1328,10 @@ export type UserSettingsUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the UserSettings
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
   /**
    * The data needed to update a UserSettings.
    */
@@ -1210,6 +1384,10 @@ export type UserSettingsUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many UserSettings to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1224,6 +1402,10 @@ export type UserSettingsUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the UserSettings
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
   /**
    * The filter to search for the UserSettings to update in case it exists.
    */
@@ -1250,6 +1432,10 @@ export type UserSettingsDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the UserSettings
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
   /**
    * Filter which UserSettings to delete.
    */
@@ -1282,4 +1468,8 @@ export type UserSettingsDefaultArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the UserSettings
    */
   omit?: Prisma.UserSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSettingsInclude<ExtArgs> | null
 }

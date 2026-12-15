@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
 import prisma from "@/lib/prisma";
+import { requireApiSession } from "@/lib/auth-server";
 import { getTodayDateKey } from "@/lib/date-utils";
 import {
   handleApiError,
@@ -19,11 +20,14 @@ import {
   withTransientDbRetry,
 } from "@/lib/server/study-service";
 
-export async function GET() {
+export async function GET(request) {
   await connection();
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   try {
     const settings = await withTransientDbRetry(() =>
-      ensureUserSettings(prisma)
+      ensureUserSettings(prisma, userId)
     );
     return NextResponse.json(
       { settings: serializeSettings(settings) },
@@ -35,6 +39,9 @@ export async function GET() {
 }
 
 export async function PATCH(request) {
+  const { userId, unauthorizedResponse } = await requireApiSession(request);
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   const { data: body, error } = await parseJsonBody(request);
   if (error) return jsonError(error, 400);
 
@@ -45,10 +52,10 @@ export async function PATCH(request) {
 
   try {
     const updatedSettings = await runDbTransaction(async (tx) => {
-      const current = await ensureUserSettings(tx);
+      const current = await ensureUserSettings(tx, userId);
 
       const updated = await tx.userSettings.update({
-        where: { id: "default" },
+        where: { userId },
         data: validation.data,
       });
 
@@ -60,11 +67,10 @@ export async function PATCH(request) {
         validation.data.dailyTarget !== current.dailyTarget;
 
       if (timezoneChanged) {
-        await resyncAllDailyActivities(tx, updated);
+        await resyncAllDailyActivities(tx, userId, updated);
       } else if (targetChanged) {
-        // Update today's snapshot only; historical DailyActivity rows retain their target snapshot
         const todayKey = getTodayDateKey(updated.timezone);
-        await syncDailyActivityForDate(tx, todayKey, updated, {
+        await syncDailyActivityForDate(tx, userId, todayKey, updated, {
           forceTargetUpdate: true,
         });
       }
@@ -73,7 +79,7 @@ export async function PATCH(request) {
     });
 
     const activities = await withTransientDbRetry(() =>
-      getAllActivities(prisma)
+      getAllActivities(prisma, userId)
     );
     revalidatePath("/", "layout");
     return NextResponse.json({ settings: updatedSettings, activities });

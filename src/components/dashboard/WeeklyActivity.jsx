@@ -6,7 +6,8 @@ import { useApp } from "@/context/AppProvider";
 import { Card, CardHeader } from "@/components/common/Card";
 
 export function WeeklyActivity() {
-  const { tasks, subjects, todayKey, settings } = useApp();
+  const { tasks, subjects, activities, restDays, todayKey, settings } =
+    useApp();
 
   const { last7DaysSeries } = useMemo(
     () =>
@@ -17,8 +18,20 @@ export function WeeklyActivity() {
         range: "7d",
         dailyTarget: settings.dailyTarget,
         timezone: settings.timezone,
+        startOfWeek: settings.startOfWeek,
+        activities,
+        restDays,
       }),
-    [tasks, subjects, todayKey, settings.dailyTarget, settings.timezone]
+    [
+      tasks,
+      subjects,
+      todayKey,
+      settings.dailyTarget,
+      settings.timezone,
+      settings.startOfWeek,
+      activities,
+      restDays,
+    ]
   );
 
   const maxCount = Math.max(

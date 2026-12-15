@@ -186,6 +186,7 @@ function TaskForm({
           <input
             id="task-date"
             type="date"
+            disabled={isEditing && editingTask.status === "COMPLETED"}
             value={scheduledDate}
             onChange={(e) => {
               setScheduledDate(e.target.value);
@@ -194,11 +195,20 @@ function TaskForm({
               }
             }}
             className={`${FIELD_BASE_CLASS} ${
+              isEditing && editingTask.status === "COMPLETED"
+                ? "opacity-70 cursor-not-allowed"
+                : ""
+            } ${
               errors.scheduledDate
                 ? "border-[#E5486D] dark:border-[#F08AB7]"
                 : "border-[var(--border-subtle)]"
             }`}
           />
+          {isEditing && editingTask.status === "COMPLETED" && (
+            <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              Reopen this task before rescheduling it to another date.
+            </p>
+          )}
           {errors.scheduledDate && (
             <p className="mt-1 text-xs text-[#E5486D] dark:text-[#F08AB7]">
               {errors.scheduledDate}

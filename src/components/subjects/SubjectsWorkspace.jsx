@@ -166,6 +166,7 @@ export function SubjectsWorkspace() {
             <SubjectDetails
               subject={activeSubject}
               tasks={activeSubjectTasks}
+              todayKey={todayKey}
               dateFormat={settings.dateFormat}
               onAddTask={(subjId) =>
                 openTaskModal({

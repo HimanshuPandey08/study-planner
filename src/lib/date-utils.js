@@ -278,20 +278,3 @@ export function formatDuration(minutes) {
   if (rem === 0) return `${hours}h`;
   return `${hours}h ${rem}m`;
 }
-
-/**
- * Converts a local YYYY-MM-DD date key into a realistic UTC ISO timestamp
- * representing afternoon completion in the target timezone.
- */
-export function buildLocalCompletionTimestamp(
-  dateKey,
-  hour = 16,
-  minute = 30
-) {
-  const { year, monthIndex, day } = parseDateKey(dateKey);
-  // 16:30 IST = 11:00 UTC (same calendar day in IST & UTC)
-  const utcHour = Math.max(0, Math.min(23, hour - 5));
-  return new Date(
-    Date.UTC(year, monthIndex, day, utcHour, minute, 0)
-  ).toISOString();
-}

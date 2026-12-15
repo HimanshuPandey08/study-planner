@@ -1,5 +1,7 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { isTransientNeonError } from "@/lib/server/study-service";
 
 export function isValidId(id) {
   return typeof id === "string" && /^[a-zA-Z0-9_-]{3,64}$/.test(id.trim());
@@ -27,25 +29,28 @@ export function jsonError(message, status = 400, details = undefined) {
 /**
  * Formats an error safely for server-side structured logs without exposing credentials.
  */
-export function formatSafeServerError(error) {
+export function formatSafeServerError(error, operation = undefined) {
   if (!error || typeof error !== "object") {
-    return { message: String(error || "Unknown non-object error") };
+    return { operation, message: String(error || "Unknown non-object error") };
   }
 
   const sanitize = (str) =>
     typeof str === "string"
-      ? str.replace(/postgres(?:ql)?:\/\/[^\s"']+/gi, "[REDACTED_CONNECTION_URL]")
+      ? str
+          .replace(/postgres(?:ql)?:\/\/[^\s"']+/gi, "[REDACTED_CONNECTION_URL]")
+          .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [REDACTED]")
       : str;
 
   return {
+    ...(operation ? { operation } : {}),
     name: error.name || error.constructor?.name || "Error",
-    code: error.code || error.errorCode || undefined,
+    code: error.code || error.errorCode || error.statusCode || undefined,
     message: sanitize(error.message || error.reason || "No error message"),
     meta: error.meta || undefined,
     cause: error.cause
       ? {
           name: error.cause.name || error.cause.constructor?.name,
-          code: error.cause.code,
+          code: error.cause.code || error.cause.statusCode,
           message: sanitize(error.cause.message),
         }
       : undefined,
@@ -57,7 +62,8 @@ export function formatSafeServerError(error) {
 
 export function handleApiError(
   error,
-  fallbackMessage = "Database operation failed."
+  fallbackMessage = "Database operation failed.",
+  operation = undefined
 ) {
   if (error?.code === "P2002") {
     return jsonError("A record with this unique value already exists.", 409);
@@ -72,6 +78,22 @@ export function handleApiError(
     return jsonError(error.message, error.statusCode, error.details);
   }
 
-  console.error("[StudyPlanner API Error]", formatSafeServerError(error));
-  return jsonError(fallbackMessage, 500);
+  const requestId = randomUUID().slice(0, 8);
+  const safeDiag = formatSafeServerError(error, operation);
+  console.error(`[StudyPlanner API Error:${requestId}]`, safeDiag);
+
+  if (isTransientNeonError(error)) {
+    return NextResponse.json(
+      {
+        error: "Database is temporarily unavailable. Please try again in a moment.",
+        requestId,
+      },
+      { status: 503 }
+    );
+  }
+
+  return NextResponse.json(
+    { error: fallbackMessage, requestId },
+    { status: 500 }
+  );
 }

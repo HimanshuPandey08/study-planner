@@ -29,21 +29,111 @@ enum WeekStart {
   SUNDAY
 }
 
+enum EventCategory {
+  EXAM
+  ASSIGNMENT_DEADLINE
+  PROJECT_DEADLINE
+  COLLEGE_EVENT
+  PERSONAL
+  MEETING
+  OTHER
+}
+
+enum EventStatus {
+  PENDING
+  COMPLETED
+}
+
+model User {
+  id              String          @id
+  name            String
+  email           String          @unique
+  emailVerified   Boolean         @default(false)
+  image           String?
+  username        String?         @unique
+  displayUsername String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  sessions        Session[]
+  accounts        Account[]
+  subjects        Subject[]
+  tasks           Task[]
+  settings        UserSettings?
+  dailyActivities DailyActivity[]
+  restDays        RestDay[]
+  events          Event[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
 model Subject {
   id          String   @id @default(cuid())
-  name        String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
   description String?
   color       String
   icon        String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   tasks       Task[]
+  events      Event[]
 
-  @@index([createdAt])
+  @@unique([userId, name])
+  @@index([userId, createdAt])
 }
 
 model Task {
   id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   title            String
   description      String?
   notes            String?
@@ -58,15 +148,18 @@ model Task {
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
 
-  @@index([scheduledDate])
-  @@index([status])
+  @@index([userId])
+  @@index([userId, scheduledDate])
+  @@index([userId, status])
+  @@index([userId, completedAt])
+  @@index([userId, scheduledDate, status])
   @@index([subjectId])
-  @@index([completedAt])
-  @@index([scheduledDate, status])
 }
 
 model UserSettings {
-  id           String          @id @default("default")
+  id           String          @id @default(cuid())
+  userId       String          @unique
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   dailyTarget  Int             @default(3)
   theme        ThemePreference @default(SYSTEM)
   timezone     String          @default("Asia/Kolkata")
@@ -78,12 +171,54 @@ model UserSettings {
 
 model DailyActivity {
   id                 String   @id @default(cuid())
-  activityDate       DateTime @unique @db.Date
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityDate       DateTime @db.Date
   completedTaskCount Int      @default(0)
   targetTasks        Int      @default(3)
   achieved           Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  @@index([achieved, activityDate])
+  @@unique([userId, activityDate])
+  @@index([userId, achieved, activityDate])
+}
+
+model RestDay {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, startDate, endDate])
+}
+
+model Event {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  category    EventCategory @default(OTHER)
+  startDate   DateTime      @db.Date
+  endDate     DateTime      @db.Date
+  startTime   String?
+  endTime     String?
+  isAllDay    Boolean       @default(true)
+  status      EventStatus?
+  completedAt DateTime?
+  subjectId   String?
+  subject     Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([userId, startDate, endDate])
+  @@index([userId, category])
+  @@index([subjectId])
 }

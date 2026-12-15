@@ -41,3 +41,24 @@ export const WeekStart = {
 } as const
 
 export type WeekStart = (typeof WeekStart)[keyof typeof WeekStart]
+
+
+export const EventCategory = {
+  EXAM: 'EXAM',
+  ASSIGNMENT_DEADLINE: 'ASSIGNMENT_DEADLINE',
+  PROJECT_DEADLINE: 'PROJECT_DEADLINE',
+  COLLEGE_EVENT: 'COLLEGE_EVENT',
+  PERSONAL: 'PERSONAL',
+  MEETING: 'MEETING',
+  OTHER: 'OTHER'
+} as const
+
+export type EventCategory = (typeof EventCategory)[keyof typeof EventCategory]
+
+
+export const EventStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]

@@ -15,6 +15,8 @@ import {
   toDateKeyInTimezone,
   utcDateToDateKey,
 } from "@/lib/date-utils";
+import { expandRestDaysToDateMap } from "@/lib/rest-day-utils";
+import { calculateStreakMetrics } from "@/lib/streak-utils";
 import { VALID_THEME_PREFERENCES } from "@/lib/theme-utils";
 
 const VALID_DATE_FORMATS = new Set(DATE_FORMAT_OPTIONS.map((d) => d.value));
@@ -26,6 +28,21 @@ export class AppHttpError extends Error {
     this.statusCode = statusCode;
     this.details = details;
   }
+}
+
+export function serializeUser(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    username: user.username || null,
+    displayUsername: user.displayUsername || user.username || null,
+    createdAt:
+      user.createdAt instanceof Date
+        ? user.createdAt.toISOString()
+        : user.createdAt || null,
+  };
 }
 
 export function serializeSubject(subject) {
@@ -83,12 +100,49 @@ export function serializeActivity(activity) {
   };
 }
 
-export async function ensureUserSettings(db = prisma) {
+export function serializeRestDay(restDay) {
+  return {
+    id: restDay.id,
+    startDate: utcDateToDateKey(restDay.startDate),
+    endDate: utcDateToDateKey(restDay.endDate),
+    reason: restDay.reason || "",
+    createdAt: restDay.createdAt.toISOString(),
+    updatedAt: restDay.updatedAt.toISOString(),
+  };
+}
+
+export function serializeEvent(event) {
+  const startDate = utcDateToDateKey(event.startDate);
+  const endDate = utcDateToDateKey(event.endDate) || startDate;
+  return {
+    id: event.id,
+    title: event.title,
+    description: event.description || "",
+    category: event.category,
+    startDate,
+    endDate,
+    isMultiDay: Boolean(startDate && endDate && endDate > startDate),
+    startTime: event.isAllDay ? null : event.startTime || null,
+    endTime: event.isAllDay ? null : event.endTime || null,
+    isAllDay: Boolean(event.isAllDay),
+    status: event.status ?? null,
+    completedAt: event.completedAt ? event.completedAt.toISOString() : null,
+    subjectId: event.subjectId ?? null,
+    createdAt: event.createdAt.toISOString(),
+    updatedAt: event.updatedAt.toISOString(),
+  };
+}
+
+export async function ensureUserSettings(db = prisma, userId) {
+  if (!userId) {
+    throw new AppHttpError("Authenticated user ID is required.", 401);
+  }
+
   return db.userSettings.upsert({
-    where: { id: "default" },
+    where: { userId },
     update: {},
     create: {
-      id: "default",
+      userId,
       dailyTarget: DEFAULT_DAILY_TARGET,
       theme: "SYSTEM",
       timezone: DEFAULT_TIMEZONE,
@@ -98,20 +152,107 @@ export async function ensureUserSettings(db = prisma) {
   });
 }
 
-function isTransientNeonError(error) {
-  if (!error || error.__nonRetryableInTx) return false;
-  const ctorName = error?.constructor?.name || error?.name || "";
-  const msg = String(error?.message || "");
+const TRANSIENT_NETWORK_CODES = new Set([
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "ECONNREFUSED",
+  "EPIPE",
+  "ECONNABORTED",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+
+const TRANSIENT_PRISMA_CODES = new Set([
+  "P1001",
+  "P1002",
+  "P1008",
+  "P1017",
+  "P2024",
+]);
+
+const TRANSIENT_PG_CODES = new Set([
+  "57P01",
+  "57P02",
+  "57P03",
+  "53300",
+  "08000",
+  "08003",
+  "08006",
+]);
+
+const NON_RETRYABLE_PRISMA_CODES = new Set(["P2002", "P2003", "P2025"]);
+
+function isSingleErrorTransient(err, allowAuth500 = true) {
+  if (!err || typeof err !== "object") return false;
+  if (err instanceof AppHttpError && err.statusCode < 500) return false;
+  if (NON_RETRYABLE_PRISMA_CODES.has(err.code)) return false;
+
+  const ctorName = err.constructor?.name || err.name || "";
+  if (ctorName === "APIError") {
+    if (typeof err.statusCode === "number" && err.statusCode < 500) {
+      return false;
+    }
+    if (
+      allowAuth500 &&
+      (err.statusCode >= 500 ||
+        err.status === "INTERNAL_SERVER_ERROR" ||
+        err.body?.code === "INTERNAL_SERVER_ERROR")
+    ) {
+      return true;
+    }
+  }
+
+  if (ctorName === "ErrorEvent") return true;
+
+  const code = err.code || err.errorCode;
+  if (
+    TRANSIENT_NETWORK_CODES.has(code) ||
+    TRANSIENT_PRISMA_CODES.has(code) ||
+    TRANSIENT_PG_CODES.has(code)
+  ) {
+    return true;
+  }
+
+  const msg = String(err.message || err.reason || "").toLowerCase();
   return (
-    ctorName === "ErrorEvent" ||
+    msg.includes("connection terminated unexpectedly") ||
+    msg.includes("connection ended unexpectedly") ||
+    msg.includes("server has closed the connection") ||
     msg.includes("non-101 status code") ||
     msg.includes("fetch failed") ||
-    error?.code === "ECONNRESET" ||
-    error?.code === "ETIMEDOUT"
+    msg.includes("socket hang up") ||
+    msg.includes("websocket") ||
+    msg.includes("cannot reach database server") ||
+    msg.includes("timeout exceeded when trying to connect") ||
+    msg.includes("terminating connection due to administrator command") ||
+    msg.includes("econnreset") ||
+    msg.includes("etimedout")
   );
 }
 
-export async function withTransientDbRetry(fn, delays = [350, 900]) {
+export function isTransientNeonError(error) {
+  if (!error || error.__nonRetryableInTx) return false;
+
+  let cursor = error;
+  for (let depth = 0; depth < 4 && cursor; depth += 1) {
+    if (isSingleErrorTransient(cursor)) {
+      return true;
+    }
+    cursor = cursor.cause;
+  }
+  return false;
+}
+
+export async function withTransientDbRetry(fn, delaysOrOptions = [250, 700, 1500]) {
+  const delays = Array.isArray(delaysOrOptions)
+    ? delaysOrOptions
+    : delaysOrOptions?.delays || [250, 700, 1500];
+  const jitterMs = Array.isArray(delaysOrOptions)
+    ? 120
+    : delaysOrOptions?.jitterMs ?? 120;
+
   let lastError;
   for (let attempt = 0; attempt <= delays.length; attempt += 1) {
     try {
@@ -121,7 +262,21 @@ export async function withTransientDbRetry(fn, delays = [350, 900]) {
       if (attempt === delays.length || !isTransientNeonError(error)) {
         throw error;
       }
-      await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+      const waitMs =
+        delays[attempt] + (jitterMs > 0 ? Math.floor(Math.random() * jitterMs) : 0);
+      if (process.env.NODE_ENV !== "production") {
+        console.warn("[StudyPlanner Transient DB Retry]", {
+          attempt: attempt + 1,
+          waitMs,
+          name: error?.name || error?.constructor?.name,
+          code: error?.code,
+          message: String(error?.message || "").replace(
+            /postgres(?:ql)?:\/\/[^\s"']+/gi,
+            "[REDACTED_CONNECTION_URL]"
+          ),
+        });
+      }
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
     }
   }
   throw lastError;
@@ -139,7 +294,6 @@ export async function runDbTransaction(fn) {
         { maxWait: 10000, timeout: 15000 }
       );
     } catch (error) {
-      // Never retry once transaction body has started executing to prevent duplicate/partial-commit retries
       if (startedBody && error && typeof error === "object") {
         error.__nonRetryableInTx = true;
       }
@@ -149,16 +303,17 @@ export async function runDbTransaction(fn) {
 }
 
 /**
- * Recalculates DailyActivity for a specific local calendar date (YYYY-MM-DD)
+ * Recalculates DailyActivity for a specific user + local calendar date (YYYY-MM-DD)
  * inside a transaction without rewriting historical target snapshots.
  */
 export async function syncDailyActivityForDate(
   tx,
+  userId,
   dateKey,
   settings,
   { forceTargetUpdate = false } = {}
 ) {
-  if (!isValidDateKey(dateKey)) return null;
+  if (!userId || !isValidDateKey(dateKey)) return null;
 
   const timezone = settings?.timezone || DEFAULT_TIMEZONE;
   const fallbackTarget = Math.max(
@@ -167,16 +322,37 @@ export async function syncDailyActivityForDate(
   );
   const { windowStart, windowEnd } = getUtcBoundsForLocalDate(dateKey);
 
-  const candidates = await tx.task.findMany({
-    where: {
-      status: TASK_STATUS.COMPLETED,
-      completedAt: {
-        gte: windowStart,
-        lte: windowEnd,
+  const activityDate = parseDateKeyToUtcDate(dateKey);
+
+  const [candidates, restCoverage, existing] = await Promise.all([
+    tx.task.findMany({
+      where: {
+        userId,
+        status: TASK_STATUS.COMPLETED,
+        completedAt: {
+          gte: windowStart,
+          lte: windowEnd,
+        },
       },
-    },
-    select: { completedAt: true },
-  });
+      select: { completedAt: true },
+    }),
+    tx.restDay.findFirst({
+      where: {
+        userId,
+        startDate: { lte: activityDate },
+        endDate: { gte: activityDate },
+      },
+      select: { id: true },
+    }),
+    tx.dailyActivity.findUnique({
+      where: {
+        userId_activityDate: {
+          userId,
+          activityDate,
+        },
+      },
+    }),
+  ]);
 
   let completedTaskCount = 0;
   for (const row of candidates) {
@@ -188,27 +364,29 @@ export async function syncDailyActivityForDate(
     }
   }
 
-  const activityDate = parseDateKeyToUtcDate(dateKey);
-  const existing = await tx.dailyActivity.findUnique({
-    where: { activityDate },
-  });
-
   if (!existing && completedTaskCount === 0) {
     return null;
   }
 
   const targetTasks =
     existing && !forceTargetUpdate ? existing.targetTasks : fallbackTarget;
-  const achieved = completedTaskCount >= targetTasks;
+  // Rest days never count as productive days
+  const achieved = !restCoverage && completedTaskCount >= targetTasks;
 
   const upserted = await tx.dailyActivity.upsert({
-    where: { activityDate },
+    where: {
+      userId_activityDate: {
+        userId,
+        activityDate,
+      },
+    },
     update: {
       completedTaskCount,
       targetTasks,
       achieved,
     },
     create: {
+      userId,
       activityDate,
       completedTaskCount,
       targetTasks,
@@ -220,20 +398,25 @@ export async function syncDailyActivityForDate(
 }
 
 /**
- * Rebuilds DailyActivity completedTaskCount values when timezone changes,
- * preserving each existing date's targetTasks snapshot where available.
+ * Rebuilds a user's DailyActivity completedTaskCount values when timezone changes,
+ * preserving each existing date's targetTasks snapshot and excluding rest days from achieved.
  */
-export async function resyncAllDailyActivities(tx, settings) {
+export async function resyncAllDailyActivities(tx, userId, settings) {
+  if (!userId) return;
+
   const timezone = settings.timezone || DEFAULT_TIMEZONE;
   const defaultTarget = Math.max(1, Number(settings.dailyTarget) || 3);
 
-  const [completedTasks, existingActivities] = await Promise.all([
+  const [completedTasks, existingActivities, rawRestDays] = await Promise.all([
     tx.task.findMany({
-      where: { status: TASK_STATUS.COMPLETED, completedAt: { not: null } },
+      where: { userId, status: TASK_STATUS.COMPLETED, completedAt: { not: null } },
       select: { completedAt: true },
     }),
-    tx.dailyActivity.findMany(),
+    tx.dailyActivity.findMany({ where: { userId } }),
+    tx.restDay.findMany({ where: { userId } }),
   ]);
+
+  const restInfoByDate = expandRestDaysToDateMap(rawRestDays.map(serializeRestDay));
 
   const countsByDate = new Map();
   for (const row of completedTasks) {
@@ -258,7 +441,7 @@ export async function resyncAllDailyActivities(tx, settings) {
     const prev = existingByDate.get(dateKey);
     const targetTasks =
       dateKey === todayKey || !prev ? defaultTarget : prev.targetTasks;
-    const achieved = count >= targetTasks;
+    const achieved = !restInfoByDate.has(dateKey) && count >= targetTasks;
     const activityDate = parseDateKeyToUtcDate(dateKey);
 
     if (prev) {
@@ -269,6 +452,7 @@ export async function resyncAllDailyActivities(tx, settings) {
     } else if (count > 0) {
       await tx.dailyActivity.create({
         data: {
+          userId,
           activityDate,
           completedTaskCount: count,
           targetTasks,
@@ -279,34 +463,106 @@ export async function resyncAllDailyActivities(tx, settings) {
   }
 }
 
-export async function getAllActivities(db = prisma) {
+export async function getAllActivities(db = prisma, userId) {
   const rows = await db.dailyActivity.findMany({
+    where: { userId },
     orderBy: { activityDate: "asc" },
   });
   return rows.map(serializeActivity);
 }
 
-export async function getBootstrapData() {
-  return withTransientDbRetry(async () => {
-    const rawSettings = await ensureUserSettings(prisma);
+export async function getAllRestDays(db = prisma, userId) {
+  const rows = await db.restDay.findMany({
+    where: { userId },
+    orderBy: { startDate: "asc" },
+  });
+  return rows.map(serializeRestDay);
+}
 
-    const [subjects, tasks, activities] = await Promise.all([
-      prisma.subject.findMany({ orderBy: { createdAt: "asc" } }),
-      prisma.task.findMany({
-        orderBy: [{ scheduledDate: "asc" }, { createdAt: "desc" }],
-      }),
-      prisma.dailyActivity.findMany({ orderBy: { activityDate: "asc" } }),
-    ]);
+export async function getBootstrapData(userId, sessionUser = null) {
+  if (!userId) {
+    throw new AppHttpError("Authentication required.", 401);
+  }
+
+  return withTransientDbRetry(async () => {
+    const rawSettings = await ensureUserSettings(prisma, userId);
+
+    const [subjects, tasks, activities, rawRestDays, rawEvents, dbUser] =
+      await Promise.all([
+        prisma.subject.findMany({
+          where: { userId },
+          orderBy: { createdAt: "asc" },
+        }),
+        prisma.task.findMany({
+          where: { userId },
+          orderBy: [{ scheduledDate: "asc" }, { createdAt: "desc" }],
+        }),
+        prisma.dailyActivity.findMany({
+          where: { userId },
+          orderBy: { activityDate: "asc" },
+        }),
+        prisma.restDay.findMany({
+          where: { userId },
+          orderBy: { startDate: "asc" },
+        }),
+        prisma.event.findMany({
+          where: { userId },
+          orderBy: [{ startDate: "asc" }, { createdAt: "desc" }],
+        }),
+        sessionUser
+          ? Promise.resolve(sessionUser)
+          : prisma.user.findUnique({
+              where: { id: userId },
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                username: true,
+                displayUsername: true,
+                createdAt: true,
+              },
+            }),
+      ]);
 
     const settings = serializeSettings(rawSettings);
     const todayKey = getTodayDateKey(settings.timezone);
+    const serializedSubjects = subjects.map(serializeSubject);
+    const serializedTasks = tasks.map(serializeTask);
+    const serializedActivities = activities.map(serializeActivity);
+    const serializedRestDays = rawRestDays.map(serializeRestDay);
+    const serializedEvents = rawEvents.map(serializeEvent);
+
+    const computedStreak = calculateStreakMetrics(
+      serializedTasks,
+      todayKey,
+      settings.dailyTarget,
+      settings.timezone,
+      serializedActivities,
+      serializedRestDays
+    );
 
     return {
-      subjects: subjects.map(serializeSubject),
-      tasks: tasks.map(serializeTask),
+      user: serializeUser(dbUser),
+      subjects: serializedSubjects,
+      tasks: serializedTasks,
+      activities: serializedActivities,
+      restDays: serializedRestDays,
+      events: serializedEvents,
       settings,
-      activities: activities.map(serializeActivity),
       todayKey,
+      streakSummary: {
+        dailyTarget: computedStreak.dailyTarget,
+        currentStreak: computedStreak.currentStreak,
+        longestStreak: computedStreak.longestStreak,
+        totalProductiveDays: computedStreak.totalProductiveDays,
+        completedToday: computedStreak.completedToday,
+        remainingForGoal: computedStreak.remainingForGoal,
+        goalMet: computedStreak.goalMet,
+        goalProgressPercent: computedStreak.goalProgressPercent,
+        isTodayProductive: computedStreak.isTodayProductive,
+        isTodayRestDay: computedStreak.isTodayRestDay,
+        todayRestInfo: computedStreak.todayRestInfo,
+      },
     };
   });
 }

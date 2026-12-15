@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Award, CalendarCheck2, Flame, Settings2, Target } from "lucide-react";
+import {
+  Award,
+  CalendarCheck2,
+  Coffee,
+  Flame,
+  Settings2,
+  Target,
+} from "lucide-react";
 import { Card } from "@/components/common/Card";
+import { Badge } from "@/components/common/Badge";
 
 export function StreakCard({ streakMetrics }) {
   const {
@@ -12,14 +20,18 @@ export function StreakCard({ streakMetrics }) {
     dailyTarget,
     completedToday,
     goalMet,
+    isTodayRestDay,
+    todayRestInfo,
   } = streakMetrics;
 
   const items = [
     {
       label: "Current Streak",
       value: `${currentStreak} day${currentStreak === 1 ? "" : "s"}`,
-      subtext: goalMet
-        ? "Today already counts toward streak"
+      subtext: isTodayRestDay
+        ? "Protected by scheduled rest day"
+        : goalMet
+        ? "Today counts toward your streak"
         : `Complete ${Math.max(0, dailyTarget - completedToday)} more today`,
       icon: Flame,
       bg: "bg-[var(--accent-orange)]/12",
@@ -36,7 +48,7 @@ export function StreakCard({ streakMetrics }) {
     {
       label: "Total Productive Days",
       value: totalProductiveDays,
-      subtext: `Days with ${dailyTarget}+ completed tasks`,
+      subtext: "Days meeting their daily target",
       icon: CalendarCheck2,
       bg: "bg-[var(--accent-green)]/12",
       color: "text-[var(--accent-green)]",
@@ -50,7 +62,7 @@ export function StreakCard({ streakMetrics }) {
           className="inline-flex items-center gap-1 text-[var(--accent-blue)] font-medium hover:underline"
         >
           <Settings2 className="h-3 w-3" />
-          Configure in Settings
+          Configure goals & rest days
         </Link>
       ),
       icon: Target,
@@ -67,10 +79,15 @@ export function StreakCard({ streakMetrics }) {
             Productivity Streaks
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
-            Tracked by local completion dates (minimum {dailyTarget} completed
-            tasks per productive day)
+            Tracked by local completion dates • Scheduled rest days pause goals without breaking streaks
           </p>
         </div>
+        {isTodayRestDay && (
+          <Badge className="bg-[var(--accent-purple)]/15 text-[var(--accent-indigo)] border-[var(--accent-purple)]/30">
+            <Coffee className="h-3 w-3" />
+            Rest Day Today{todayRestInfo?.reason ? `: ${todayRestInfo.reason}` : ""}
+          </Badge>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
