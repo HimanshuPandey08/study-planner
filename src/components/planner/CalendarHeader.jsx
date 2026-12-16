@@ -1,6 +1,12 @@
 "use client";
 
-import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import {
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+  Plus,
+} from "lucide-react";
 import {
   formatDisplayDate,
   formatMonthYear,
@@ -21,6 +27,7 @@ export function CalendarHeader({
   onNext,
   onToday,
   onAddTask,
+  onAddQuickTask,
   onAddEvent,
 }) {
   const { year, monthIndex } = parseDateKey(selectedDate);
@@ -44,7 +51,7 @@ export function CalendarHeader({
   ];
 
   return (
-    <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-4 shadow-[var(--card-shadow)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-4 shadow-[var(--card-shadow)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       {/* Left: Navigation & Period Label */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="inline-flex items-center gap-1">
@@ -79,8 +86,8 @@ export function CalendarHeader({
         </h2>
       </div>
 
-      {/* Right: View Switcher + Add Task */}
-      <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5">
+      {/* Right: View Switcher + Add Actions */}
+      <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
         <div
           className="inline-flex items-center p-1 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-subtle)]"
           role="tablist"
@@ -107,14 +114,21 @@ export function CalendarHeader({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button size="md" variant="secondary" onClick={onAddEvent}>
-            <CalendarPlus className="h-4 w-4" />
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <Button size="sm" variant="secondary" onClick={onAddEvent}>
+            <CalendarPlus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Add Event</span>
             <span className="sm:hidden">Event</span>
           </Button>
-          <Button size="md" onClick={onAddTask}>
-            <Plus className="h-4 w-4" />
+          {onAddQuickTask && (
+            <Button size="sm" variant="secondary" onClick={onAddQuickTask}>
+              <ListChecks className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Add Quick Task</span>
+              <span className="sm:hidden">Quick</span>
+            </Button>
+          )}
+          <Button size="sm" onClick={onAddTask}>
+            <Plus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Add Task</span>
             <span className="sm:hidden">Task</span>
           </Button>

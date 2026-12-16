@@ -44,6 +44,20 @@ enum EventStatus {
   COMPLETED
 }
 
+enum QuickTaskCategory {
+  PERSONAL
+  CALLS
+  SHOPPING
+  ERRANDS
+  FINANCE
+  OTHER
+}
+
+enum QuickTaskStatus {
+  PENDING
+  COMPLETED
+}
+
 model User {
   id              String          @id
   name            String
@@ -62,6 +76,7 @@ model User {
   dailyActivities DailyActivity[]
   restDays        RestDay[]
   events          Event[]
+  quickTasks      QuickTask[]
 
   @@map("user")
 }
@@ -221,4 +236,23 @@ model Event {
   @@index([userId, startDate, endDate])
   @@index([userId, category])
   @@index([subjectId])
+}
+
+model QuickTask {
+  id          String            @id @default(cuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  dueDate     DateTime          @db.Date
+  priority    TaskPriority      @default(MEDIUM)
+  category    QuickTaskCategory @default(PERSONAL)
+  status      QuickTaskStatus   @default(PENDING)
+  completedAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([userId, status, dueDate])
+  @@index([userId, category])
 }

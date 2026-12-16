@@ -67,3 +67,8 @@ export type RestDay = Prisma.RestDayModel
  * 
  */
 export type Event = Prisma.EventModel
+/**
+ * Model QuickTask
+ * 
+ */
+export type QuickTask = Prisma.QuickTaskModel

@@ -5,6 +5,7 @@ const PROTECTED_PREFIXES = [
   "/dashboard",
   "/planner",
   "/subjects",
+  "/quick-tasks",
   "/analytics",
   "/settings",
 ];
@@ -50,6 +51,7 @@ export const config = {
     "/dashboard/:path*",
     "/planner/:path*",
     "/subjects/:path*",
+    "/quick-tasks/:path*",
     "/analytics/:path*",
     "/settings/:path*",
     "/login",

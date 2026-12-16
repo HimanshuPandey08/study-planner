@@ -60,7 +60,8 @@ export const ModelName = {
   UserSettings: 'UserSettings',
   DailyActivity: 'DailyActivity',
   RestDay: 'RestDay',
-  Event: 'Event'
+  Event: 'Event',
+  QuickTask: 'QuickTask'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -234,6 +235,23 @@ export const EventScalarFieldEnum = {
 } as const
 
 export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof EventScalarFieldEnum]
+
+
+export const QuickTaskScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  dueDate: 'dueDate',
+  priority: 'priority',
+  category: 'category',
+  status: 'status',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuickTaskScalarFieldEnum = (typeof QuickTaskScalarFieldEnum)[keyof typeof QuickTaskScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -47,6 +47,17 @@ import {
   isEventOverdue,
   validateEventInput,
 } from "../../src/lib/event-utils.js";
+import {
+  filterQuickTasks,
+  getDashboardQuickTasks,
+  getQuickTaskCounts,
+  groupQuickTasksByDate,
+  isQuickTaskDueToday,
+  isQuickTaskOverdue,
+  isQuickTaskUpcoming,
+  sortQuickTasks,
+  validateQuickTaskInput,
+} from "../../src/lib/quick-task-utils.js";
 
 describe("date-utils & timezone boundaries", () => {
   it("validates calendar date keys including leap years", () => {
@@ -511,5 +522,159 @@ describe("event-utils calendar events, multi-day & overdue rules", () => {
     );
     assert.equal(overdueFiltered.length, 1);
     assert.equal(overdueFiltered[0].id, "e-assg");
+  });
+});
+
+describe("quick-task-utils 2.0 validation, classification, sorting & calendar mapping", () => {
+  it("requires valid dueDate and validates title, priority, and category", () => {
+    // Missing, empty, null, and invalid due dates must all be rejected
+    for (const badDate of [undefined, null, "", "   ", "2025-02-29", "16-12-2026"]) {
+      const res = validateQuickTaskInput({
+        title: "Buy notebooks",
+        dueDate: badDate,
+      });
+      assert.equal(res.isValid, false);
+      assert.ok(res.errors.dueDate);
+    }
+
+    // Valid dated input with defaults
+    const minValid = validateQuickTaskInput({
+      title: "Buy notebooks",
+      dueDate: "2026-12-20",
+    });
+    assert.equal(minValid.isValid, true);
+    assert.equal(minValid.normalized.dueDate, "2026-12-20");
+    assert.equal(minValid.normalized.priority, "MEDIUM");
+    assert.equal(minValid.normalized.category, "PERSONAL");
+
+    for (const cat of ["PERSONAL", "CALLS", "SHOPPING", "ERRANDS", "FINANCE", "OTHER"]) {
+      for (const prio of ["HIGH", "MEDIUM", "LOW"]) {
+        const res = validateQuickTaskInput({
+          title: `Task ${cat}`,
+          description: "Quick errand details",
+          dueDate: "2026-12-20",
+          category: cat,
+          priority: prio,
+        });
+        assert.equal(res.isValid, true);
+      }
+    }
+
+    const bad = validateQuickTaskInput({
+      title: "   ",
+      dueDate: "2025-02-29",
+      priority: "URGENT",
+      category: "WORK",
+    });
+    assert.equal(bad.isValid, false);
+    assert.ok(bad.errors.title);
+    assert.ok(bad.errors.dueDate);
+    assert.ok(bad.errors.priority);
+    assert.ok(bad.errors.category);
+  });
+
+  it("classifies overdue, due today, upcoming, completed, and reopened quick tasks", () => {
+    const todayKey = "2026-12-16";
+    const yesterday = { status: "PENDING", dueDate: "2026-12-15" };
+    const today = { status: "PENDING", dueDate: "2026-12-16" };
+    const tomorrow = { status: "PENDING", dueDate: "2026-12-17" };
+    const completedPast = { status: "COMPLETED", dueDate: "2026-12-10", completedAt: "2026-12-16T01:00:00Z" };
+
+    assert.equal(isQuickTaskOverdue(yesterday, todayKey), true);
+    assert.equal(isQuickTaskDueToday(today, todayKey), true);
+    assert.equal(isQuickTaskUpcoming(tomorrow, todayKey), true);
+    assert.equal(isQuickTaskOverdue(today, todayKey), false);
+    assert.equal(isQuickTaskOverdue(completedPast, todayKey), false);
+
+    // Reopening a past due item makes it overdue again; moving its dueDate updates classification
+    const reopened = { ...completedPast, status: "PENDING", completedAt: null };
+    assert.equal(isQuickTaskOverdue(reopened, todayKey), true);
+    const rescheduledToday = { ...reopened, dueDate: todayKey };
+    assert.equal(isQuickTaskOverdue(rescheduledToday, todayKey), false);
+    assert.equal(isQuickTaskDueToday(rescheduledToday, todayKey), true);
+  });
+
+  it("orders Overdue -> Due Today -> Upcoming, and High -> Medium -> Low within each date", () => {
+    const todayKey = "2026-12-16";
+    const items = [
+      { id: "up-high", title: "Renew pass", status: "PENDING", dueDate: "2026-12-20", priority: "HIGH", category: "ERRANDS", createdAt: "2026-12-16T01:00:00Z" },
+      { id: "up-med", title: "Book ticket", status: "PENDING", dueDate: "2026-12-20", priority: "MEDIUM", category: "PERSONAL", createdAt: "2026-12-16T02:00:00Z" },
+      { id: "up-low", title: "Recycle papers", status: "PENDING", dueDate: "2026-12-20", priority: "LOW", category: "OTHER", createdAt: "2026-12-16T03:00:00Z" },
+      { id: "today-low", title: "Water plants", status: "PENDING", dueDate: "2026-12-16", priority: "LOW", category: "PERSONAL", createdAt: "2026-12-16T01:00:00Z" },
+      { id: "today-med", title: "Buy milk", status: "PENDING", dueDate: "2026-12-16", priority: "MEDIUM", category: "SHOPPING", createdAt: "2026-12-16T01:00:00Z" },
+      { id: "today-high", title: "Submit form", status: "PENDING", dueDate: "2026-12-16", priority: "HIGH", category: "ERRANDS", createdAt: "2026-12-16T01:00:00Z" },
+      { id: "overdue-low", title: "Pay electricity bill", status: "PENDING", dueDate: "2026-12-14", priority: "LOW", category: "FINANCE", createdAt: "2026-12-16T01:00:00Z" },
+      { id: "done", title: "Completed item", status: "COMPLETED", dueDate: "2026-12-14", priority: "HIGH", category: "PERSONAL", completedAt: "2026-12-16T03:00:00Z" },
+    ];
+
+    const sorted = sortQuickTasks(items, todayKey);
+    assert.deepEqual(
+      sorted.map((x) => x.id),
+      [
+        "overdue-low",
+        "today-high",
+        "today-med",
+        "today-low",
+        "up-high",
+        "up-med",
+        "up-low",
+        "done",
+      ]
+    );
+
+    const dash = getDashboardQuickTasks(items, todayKey, 5);
+    assert.equal(dash.pendingCount, 7);
+    assert.equal(dash.overdueCount, 1);
+    assert.deepEqual(
+      dash.items.map((x) => x.id),
+      ["overdue-low", "today-high", "today-med", "today-low", "up-high"]
+    );
+
+    const counts = getQuickTaskCounts(items, todayKey);
+    assert.deepEqual(counts, {
+      total: 8,
+      pending: 7,
+      overdue: 1,
+      dueToday: 3,
+      upcoming: 3,
+      completed: 1,
+    });
+
+    const searchOverdue = filterQuickTasks(
+      items,
+      { status: "OVERDUE", category: "FINANCE", search: "bill" },
+      todayKey
+    );
+    assert.equal(searchOverdue.length, 1);
+    assert.equal(searchOverdue[0].id, "overdue-low");
+  });
+
+  it("maps quick tasks strictly to their exact dueDate in calendar buckets across all priorities and completed items", () => {
+    const todayKey = "2026-12-16";
+    const items = [
+      { id: "q-low", title: "Low", status: "PENDING", dueDate: "2026-12-18", priority: "LOW", category: "OTHER" },
+      { id: "q-high", title: "High", status: "PENDING", dueDate: "2026-12-18", priority: "HIGH", category: "CALLS" },
+      { id: "q-med", title: "Med", status: "PENDING", dueDate: "2026-12-18", priority: "MEDIUM", category: "SHOPPING" },
+      { id: "q-done", title: "Done", status: "COMPLETED", dueDate: "2026-12-18", priority: "HIGH", category: "PERSONAL", completedAt: "2026-12-16T05:00:00Z" },
+    ];
+
+    const grouped = groupQuickTasksByDate(items, todayKey);
+    assert.equal(grouped.get("2026-12-17"), undefined);
+    assert.equal(grouped.get("2026-12-19"), undefined);
+    assert.deepEqual(
+      grouped.get("2026-12-18").map((x) => x.id),
+      ["q-high", "q-med", "q-low", "q-done"]
+    );
+
+    // Moving a quick task's dueDate moves it cleanly out of the previous bucket
+    const moved = items.map((x) =>
+      x.id === "q-low" ? { ...x, dueDate: "2026-12-19" } : x
+    );
+    const regrouped = groupQuickTasksByDate(moved, todayKey);
+    assert.equal(regrouped.get("2026-12-18").length, 3);
+    assert.deepEqual(
+      regrouped.get("2026-12-19").map((x) => x.id),
+      ["q-low"]
+    );
   });
 });

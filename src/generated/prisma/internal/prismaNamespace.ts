@@ -406,7 +406,8 @@ export const ModelName = {
   UserSettings: 'UserSettings',
   DailyActivity: 'DailyActivity',
   RestDay: 'RestDay',
-  Event: 'Event'
+  Event: 'Event',
+  QuickTask: 'QuickTask'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "subject" | "task" | "userSettings" | "dailyActivity" | "restDay" | "event"
+    modelProps: "user" | "session" | "account" | "verification" | "subject" | "task" | "userSettings" | "dailyActivity" | "restDay" | "event" | "quickTask"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1166,6 +1167,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QuickTask: {
+      payload: Prisma.$QuickTaskPayload<ExtArgs>
+      fields: Prisma.QuickTaskFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuickTaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuickTaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>
+        }
+        findFirst: {
+          args: Prisma.QuickTaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuickTaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>
+        }
+        findMany: {
+          args: Prisma.QuickTaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>[]
+        }
+        create: {
+          args: Prisma.QuickTaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>
+        }
+        createMany: {
+          args: Prisma.QuickTaskCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuickTaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>[]
+        }
+        delete: {
+          args: Prisma.QuickTaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>
+        }
+        update: {
+          args: Prisma.QuickTaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuickTaskDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuickTaskUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuickTaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuickTaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickTaskPayload>
+        }
+        aggregate: {
+          args: Prisma.QuickTaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuickTask>
+        }
+        groupBy: {
+          args: Prisma.QuickTaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickTaskGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuickTaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickTaskCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1362,6 +1437,23 @@ export const EventScalarFieldEnum = {
 export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof EventScalarFieldEnum]
 
 
+export const QuickTaskScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  dueDate: 'dueDate',
+  priority: 'priority',
+  category: 'category',
+  status: 'status',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuickTaskScalarFieldEnum = (typeof QuickTaskScalarFieldEnum)[keyof typeof QuickTaskScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1522,6 +1614,34 @@ export type EnumEventStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'EventStatus[]'
  */
 export type ListEnumEventStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EventStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'QuickTaskCategory'
+ */
+export type EnumQuickTaskCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuickTaskCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'QuickTaskCategory[]'
+ */
+export type ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuickTaskCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'QuickTaskStatus'
+ */
+export type EnumQuickTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuickTaskStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'QuickTaskStatus[]'
+ */
+export type ListEnumQuickTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuickTaskStatus[]'>
     
 
 
@@ -1699,6 +1819,7 @@ export type GlobalOmitConfig = {
   dailyActivity?: Prisma.DailyActivityOmit
   restDay?: Prisma.RestDayOmit
   event?: Prisma.EventOmit
+  quickTask?: Prisma.QuickTaskOmit
 }
 
 /* Types for Logging */

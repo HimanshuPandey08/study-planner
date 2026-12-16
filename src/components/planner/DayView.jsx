@@ -1,12 +1,19 @@
 "use client";
 
-import { CalendarDays, CalendarPlus, Coffee, Plus } from "lucide-react";
-import { TASK_STATUS } from "@/lib/constants";
+import {
+  CalendarDays,
+  CalendarPlus,
+  Coffee,
+  ListChecks,
+  Plus,
+} from "lucide-react";
+import { QUICK_TASK_STATUS, TASK_STATUS } from "@/lib/constants";
 import { formatDisplayDate, formatDuration } from "@/lib/date-utils";
 import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { TaskCard } from "@/components/tasks/TaskCard";
 import { EventCard } from "@/components/events/EventCard";
+import { QuickTaskItem } from "@/components/quick-tasks/QuickTaskItem";
 import { DateActionMenu } from "@/components/events/DateActionMenu";
 
 export function DayView({
@@ -15,20 +22,27 @@ export function DayView({
   dateFormat,
   timezone,
   tasks,
+  quickTasks = [],
   events = [],
   subjectMap,
   restInfo = null,
   showTasks = true,
+  showQuickTasks = true,
   showEvents = true,
   onToggleTask,
   onEditTask,
   onDeleteTask,
   onRescheduleTask,
+  onToggleQuickTask,
+  onOpenQuickTaskDetails,
+  onEditQuickTask,
+  onDeleteQuickTask,
   onOpenEventDetails,
   onToggleEventStatus,
   onEditEvent,
   onDeleteEvent,
   onAddTask,
+  onAddQuickTask,
   onAddEvent,
   onScheduleRestDay,
 }) {
@@ -39,6 +53,9 @@ export function DayView({
     (sum, t) => sum + (Number(t.estimatedMinutes) || 0),
     0
   );
+  const completedQuickCount = quickTasks.filter(
+    (qt) => qt.status === QUICK_TASK_STATUS.COMPLETED
+  ).length;
 
   return (
     <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-5 shadow-[var(--card-shadow)] space-y-5">
@@ -65,7 +82,9 @@ export function DayView({
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             {events.length} event{events.length === 1 ? "" : "s"} •{" "}
             {tasks.length} study task{tasks.length === 1 ? "" : "s"} (
-            {completedCount} completed, {formatDuration(totalMinutes)} planned)
+            {completedCount} done, {formatDuration(totalMinutes)}) •{" "}
+            {quickTasks.length} quick task{quickTasks.length === 1 ? "" : "s"}{" "}
+            ({completedQuickCount} done)
           </p>
         </div>
 
@@ -80,6 +99,7 @@ export function DayView({
             label="Add to Day"
             dateKey={selectedDate}
             onAddTask={onAddTask}
+            onAddQuickTask={onAddQuickTask}
             onAddEvent={onAddEvent}
           />
         </div>
@@ -95,7 +115,7 @@ export function DayView({
             </h4>
             <button
               type="button"
-              onClick={onAddEvent}
+              onClick={() => onAddEvent(selectedDate)}
               className="text-xs font-medium text-[var(--accent-indigo)] hover:underline cursor-pointer"
             >
               + Add Important Event
@@ -129,14 +149,18 @@ export function DayView({
 
       {/* Study Tasks for this day */}
       {showTasks && (
-        <div className="space-y-3 pt-2 border-t border-[var(--border-divider)]">
+        <div
+          className={`space-y-3 ${
+            showEvents ? "pt-3 border-t border-[var(--border-divider)]" : ""
+          }`}
+        >
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               Study Tasks ({tasks.length})
             </h4>
             <button
               type="button"
-              onClick={onAddTask}
+              onClick={() => onAddTask(selectedDate)}
               className="text-xs font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
             >
               + Add Study Task
@@ -154,7 +178,7 @@ export function DayView({
                   : "Add a study task for this date or adjust your active filters."
               }
               action={
-                <Button size="sm" onClick={onAddTask}>
+                <Button size="sm" onClick={() => onAddTask(selectedDate)}>
                   <Plus className="h-3.5 w-3.5" />
                   Add Task for This Day
                 </Button>
@@ -173,6 +197,53 @@ export function DayView({
                   onEdit={onEditTask}
                   onDelete={onDeleteTask}
                   onReschedule={onRescheduleTask}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Quick Tasks for this day */}
+      {showQuickTasks && (
+        <div
+          className={`space-y-3 ${
+            showEvents || showTasks
+              ? "pt-3 border-t border-[var(--border-divider)]"
+              : ""
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] inline-flex items-center gap-1.5">
+              <ListChecks className="h-3.5 w-3.5 text-[var(--accent-orange)]" />
+              Quick Tasks ({quickTasks.length})
+            </h4>
+            <button
+              type="button"
+              onClick={() => onAddQuickTask(selectedDate)}
+              className="text-xs font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
+            >
+              + Add Quick Task
+            </button>
+          </div>
+
+          {quickTasks.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-secondary)]/55 px-4 py-3 text-xs text-[var(--text-muted)]">
+              No personal quick tasks due on this date.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {quickTasks.map((qt) => (
+                <QuickTaskItem
+                  key={qt.id}
+                  quickTask={qt}
+                  todayKey={todayKey}
+                  dateFormat={dateFormat}
+                  timezone={timezone}
+                  onToggle={onToggleQuickTask}
+                  onOpenDetails={onOpenQuickTaskDetails}
+                  onEdit={onEditQuickTask}
+                  onDelete={onDeleteQuickTask}
                 />
               ))}
             </div>

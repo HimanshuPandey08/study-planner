@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarDays,
   LayoutDashboard,
+  ListChecks,
   Settings,
 } from "lucide-react";
 
@@ -24,6 +25,12 @@ export const NAV_ITEMS = [
     label: "Subjects",
     title: "Subjects",
     icon: BookOpen,
+  },
+  {
+    href: "/quick-tasks",
+    label: "Quick Tasks",
+    title: "Quick Tasks",
+    icon: ListChecks,
   },
   {
     href: "/analytics",

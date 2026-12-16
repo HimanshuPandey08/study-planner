@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarPlus, Coffee, ListPlus } from "lucide-react";
-import { TASK_STATUS } from "@/lib/constants";
+import { CalendarPlus, Coffee, ListChecks, ListPlus } from "lucide-react";
+import { PRIORITIES, QUICK_TASK_STATUS, TASK_STATUS } from "@/lib/constants";
 import {
   getMonthGridDates,
   getWeekdayHeaders,
@@ -12,20 +12,60 @@ import {
   getEventCategoryMeta,
   getEventDisplayState,
 } from "@/lib/event-utils";
+import { getQuickTaskPriorityMeta } from "@/lib/quick-task-utils";
+
+const MAX_MONTH_CELL_PREVIEW_ITEMS = 4;
+
+/**
+ * Allocates up to `limit` preview slots across Events, Study Tasks, and Quick Tasks
+ * round-robin so every active item type remains visible on crowded dates.
+ */
+function pickMonthCellItems(dayEvents, dayTasks, dayQuickTasks, limit = MAX_MONTH_CELL_PREVIEW_ITEMS) {
+  const queues = [
+    dayEvents.map((item) => ({ type: "EVENT", item })),
+    dayTasks.map((item) => ({ type: "TASK", item })),
+    dayQuickTasks.map((item) => ({ type: "QUICK_TASK", item })),
+  ];
+  const indices = [0, 0, 0];
+  const chosen = [];
+
+  let progressed = true;
+  while (chosen.length < limit && progressed) {
+    progressed = false;
+    for (let q = 0; q < queues.length; q += 1) {
+      if (chosen.length >= limit) break;
+      if (indices[q] < queues[q].length) {
+        chosen.push(queues[q][indices[q]]);
+        indices[q] += 1;
+        progressed = true;
+      }
+    }
+  }
+
+  const totalCount = dayEvents.length + dayTasks.length + dayQuickTasks.length;
+  return {
+    visibleItems: chosen,
+    hiddenCount: Math.max(0, totalCount - chosen.length),
+  };
+}
 
 export function MonthView({
   selectedDate,
   todayKey,
   startOfWeek,
   tasksByDate,
+  quickTasksByDate,
   eventsByDate,
   subjectMap,
   restInfoByDate,
   showTasks = true,
+  showQuickTasks = true,
   showEvents = true,
   onSelectDate,
   onOpenEventDetails,
+  onOpenQuickTaskDetails,
   onAddTaskForDate,
+  onAddQuickTaskForDate,
   onAddEventForDate,
   onViewMoreForDate,
 }) {
@@ -74,6 +114,9 @@ export function MonthView({
       <div className="grid grid-cols-7 divide-x divide-y divide-[var(--border-divider)]">
         {cells.map((cell, index) => {
           const dayTasks = showTasks ? tasksByDate.get(cell.dateKey) || [] : [];
+          const dayQuickTasks = showQuickTasks
+            ? quickTasksByDate?.get(cell.dateKey) || []
+            : [];
           const dayEvents = showEvents
             ? eventsByDate?.get(cell.dateKey) || []
             : [];
@@ -81,9 +124,15 @@ export function MonthView({
           const isToday = cell.dateKey === todayKey;
           const isSelected = cell.dateKey === selectedDate;
           const menuOpen = menuDateKey === cell.dateKey;
-          const pendingCount = dayTasks.filter(
+          const pendingTaskCount = dayTasks.filter(
             (t) => t.status === TASK_STATUS.PENDING
           ).length;
+
+          const { visibleItems, hiddenCount } = pickMonthCellItems(
+            dayEvents,
+            dayTasks,
+            dayQuickTasks
+          );
 
           const colIndex = index % 7;
           const alignRight = colIndex >= 4;
@@ -109,11 +158,11 @@ export function MonthView({
                   );
                 }
               }}
-              aria-label={`Select ${cell.dateKey}, ${dayTasks.length} tasks, ${dayEvents.length} events${
+              aria-label={`Select ${cell.dateKey}, ${dayTasks.length} study tasks, ${dayQuickTasks.length} quick tasks, ${dayEvents.length} events${
                 restInfo ? ", scheduled rest day" : ""
               }`}
               aria-pressed={isSelected}
-              className={`relative min-h-[78px] sm:min-h-[110px] p-1.5 sm:p-2 text-left flex flex-col justify-between transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-blue)] ${
+              className={`relative min-h-[82px] sm:min-h-[118px] p-1.5 sm:p-2 text-left flex flex-col justify-between transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-blue)] ${
                 isSelected
                   ? "bg-[var(--accent-blue)]/10"
                   : restInfo
@@ -149,16 +198,18 @@ export function MonthView({
                 ) : (
                   dayTasks.length > 0 && (
                     <span className="hidden sm:inline-block text-[10px] font-medium text-[var(--text-secondary)]">
-                      {pendingCount > 0 ? `${pendingCount} left` : "Done"}
+                      {pendingTaskCount > 0 ? `${pendingTaskCount} left` : "Done"}
                     </span>
                   )
                 )}
               </div>
 
-              {/* Mobile: compact indicators (diamonds for events, dots for tasks) */}
-              {(dayEvents.length > 0 || dayTasks.length > 0) && (
+              {/* Mobile compact indicators (squares=events, circles=study tasks, rings=quick tasks) */}
+              {(dayEvents.length > 0 ||
+                dayTasks.length > 0 ||
+                dayQuickTasks.length > 0) && (
                 <div className="flex sm:hidden flex-wrap items-center gap-1 mt-1">
-                  {dayEvents.slice(0, 3).map((ev) => {
+                  {dayEvents.slice(0, 2).map((ev) => {
                     const meta = getEventCategoryMeta(ev.category);
                     return (
                       <span
@@ -171,7 +222,7 @@ export function MonthView({
                       />
                     );
                   })}
-                  {dayTasks.slice(0, 3).map((task) => {
+                  {dayTasks.slice(0, 2).map((task) => {
                     const subj = subjectMap.get(task.subjectId);
                     return (
                       <span
@@ -186,58 +237,91 @@ export function MonthView({
                       />
                     );
                   })}
+                  {dayQuickTasks.slice(0, 2).map((qt) => {
+                    const prioMeta = getQuickTaskPriorityMeta(qt.priority);
+                    return (
+                      <span
+                        key={qt.id}
+                        className="h-2 w-2 rounded-full border-[1.5px]"
+                        style={{
+                          borderColor: prioMeta.dotColor,
+                          opacity:
+                            qt.status === QUICK_TASK_STATUS.COMPLETED ? 0.45 : 1,
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Desktop/Tablet: distinct event badges + limited task labels */}
-              {(dayEvents.length > 0 || dayTasks.length > 0) && (
+              {/* Desktop/Tablet preview items across all 3 independent layers */}
+              {visibleItems.length > 0 && (
                 <div className="hidden sm:flex flex-col gap-1 mt-1.5 w-full">
-                  {dayEvents.slice(0, 2).map((ev) => {
-                    const meta = getEventCategoryMeta(ev.category);
-                    const state = getEventDisplayState(ev, todayKey);
-                    const done = state === "COMPLETED";
-                    return (
-                      <button
-                        key={ev.id}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMenuDateKey(null);
-                          onSelectDate(cell.dateKey);
-                          onOpenEventDetails?.(ev);
-                        }}
-                        title={`${meta.label}: ${ev.title}`}
-                        className={`w-full text-left flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold truncate border-l-2 transition-opacity cursor-pointer ${
-                          meta.pillClass
-                        } ${done ? "opacity-55 line-through" : ""}`}
-                        style={{ borderLeftColor: meta.dotColor }}
-                      >
-                        <span className="truncate">{ev.title}</span>
-                      </button>
-                    );
-                  })}
+                  {visibleItems.map(({ type, item }) => {
+                    if (type === "EVENT") {
+                      const meta = getEventCategoryMeta(item.category);
+                      const state = getEventDisplayState(item, todayKey);
+                      const done = state === "COMPLETED";
+                      return (
+                        <button
+                          key={`ev-${item.id}`}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMenuDateKey(null);
+                            onSelectDate(cell.dateKey);
+                            onOpenEventDetails?.(item);
+                          }}
+                          title={`Event (${meta.label}): ${item.title}`}
+                          className={`w-full text-left flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold truncate border-l-2 transition-opacity cursor-pointer ${
+                            meta.pillClass
+                          } ${done ? "opacity-55 line-through" : ""}`}
+                          style={{ borderLeftColor: meta.dotColor }}
+                        >
+                          <span className="truncate">{item.title}</span>
+                        </button>
+                      );
+                    }
 
-                  {dayEvents.length > 2 && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMenuDateKey(null);
-                        onSelectDate(cell.dateKey);
-                        onViewMoreForDate?.(cell.dateKey);
-                      }}
-                      className="text-left text-[10px] font-semibold text-[var(--accent-indigo)] hover:underline px-1 cursor-pointer"
-                    >
-                      +{dayEvents.length - 2} more events
-                    </button>
-                  )}
+                    if (type === "QUICK_TASK") {
+                      const done =
+                        item.status === QUICK_TASK_STATUS.COMPLETED;
+                      const isHigh = !done && item.priority === PRIORITIES.HIGH;
+                      const prioMeta = getQuickTaskPriorityMeta(item.priority);
+                      return (
+                        <button
+                          key={`qt-${item.id}`}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMenuDateKey(null);
+                            onSelectDate(cell.dateKey);
+                            onOpenQuickTaskDetails?.(item);
+                          }}
+                          title={`Quick Task (${prioMeta.label}): ${item.title}`}
+                          className={`w-full text-left flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium truncate border border-dashed transition-colors cursor-pointer ${
+                            done
+                              ? "bg-[var(--surface-secondary)] text-[var(--text-muted)] border-[var(--border-subtle)] line-through opacity-65"
+                              : isHigh
+                              ? "bg-[#E5486D]/10 text-[#C92A4E] dark:text-[#FF8FA3] border-[#E5486D]/40"
+                              : "bg-[var(--accent-orange)]/10 text-[var(--text-primary)] border-[var(--accent-orange)]/35 hover:border-[var(--accent-orange)]/60"
+                          }`}
+                        >
+                          <ListChecks
+                            className="h-2.5 w-2.5 shrink-0"
+                            style={{ color: prioMeta.dotColor }}
+                          />
+                          <span className="truncate">{item.title}</span>
+                        </button>
+                      );
+                    }
 
-                  {dayTasks.slice(0, 2).map((task) => {
-                    const subj = subjectMap.get(task.subjectId);
-                    const done = task.status === TASK_STATUS.COMPLETED;
+                    const subj = subjectMap.get(item.subjectId);
+                    const done = item.status === TASK_STATUS.COMPLETED;
                     return (
                       <div
-                        key={task.id}
+                        key={`task-${item.id}`}
+                        title={`Study Task: ${item.title}`}
                         className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium truncate border ${
                           done
                             ? "bg-[var(--surface-secondary)] text-[var(--text-muted)] border-[var(--border-subtle)] line-through"
@@ -251,20 +335,29 @@ export function MonthView({
                               subj?.color || "var(--accent-blue)",
                           }}
                         />
-                        <span className="truncate">{task.title}</span>
+                        <span className="truncate">{item.title}</span>
                       </div>
                     );
                   })}
 
-                  {dayTasks.length > 2 && (
-                    <span className="text-[10px] font-semibold text-[var(--accent-blue)] px-1">
-                      +{dayTasks.length - 2} more tasks
-                    </span>
+                  {hiddenCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuDateKey(null);
+                        onSelectDate(cell.dateKey);
+                        onViewMoreForDate?.(cell.dateKey);
+                      }}
+                      className="text-left text-[10px] font-semibold text-[var(--accent-blue)] hover:underline px-1 cursor-pointer"
+                    >
+                      +{hiddenCount} more
+                    </button>
                   )}
                 </div>
               )}
 
-              {/* Date click action popover: Add Study Task / Add Important Event */}
+              {/* Date click action popover: Study Task / Quick Task / Important Event */}
               {menuOpen && (
                 <div
                   role="menu"
@@ -272,7 +365,7 @@ export function MonthView({
                   onClick={(e) => e.stopPropagation()}
                   className={`absolute ${alignRight ? "right-1" : "left-1"} ${
                     openUpward ? "bottom-full mb-1" : "top-8"
-                  } w-44 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1.5 z-30 animate-[fadeIn_120ms_ease-out]`}
+                  } w-48 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] shadow-xl p-1.5 z-30 animate-[fadeIn_120ms_ease-out]`}
                 >
                   <button
                     type="button"
@@ -285,6 +378,18 @@ export function MonthView({
                   >
                     <ListPlus className="h-3.5 w-3.5 text-[var(--accent-blue)] shrink-0" />
                     <span>Add Study Task</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuDateKey(null);
+                      onAddQuickTaskForDate?.(cell.dateKey);
+                    }}
+                    className="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer"
+                  >
+                    <ListChecks className="h-3.5 w-3.5 text-[var(--accent-orange)] shrink-0" />
+                    <span>Add Quick Task</span>
                   </button>
                   <button
                     type="button"

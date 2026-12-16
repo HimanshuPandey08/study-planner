@@ -43,7 +43,7 @@ export function TodayTasks() {
             : "Your daily study plan"
         }
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="secondary"

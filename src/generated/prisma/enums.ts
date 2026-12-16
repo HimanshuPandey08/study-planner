@@ -62,3 +62,23 @@ export const EventStatus = {
 } as const
 
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
+
+
+export const QuickTaskCategory = {
+  PERSONAL: 'PERSONAL',
+  CALLS: 'CALLS',
+  SHOPPING: 'SHOPPING',
+  ERRANDS: 'ERRANDS',
+  FINANCE: 'FINANCE',
+  OTHER: 'OTHER'
+} as const
+
+export type QuickTaskCategory = (typeof QuickTaskCategory)[keyof typeof QuickTaskCategory]
+
+
+export const QuickTaskStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type QuickTaskStatus = (typeof QuickTaskStatus)[keyof typeof QuickTaskStatus]

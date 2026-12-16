@@ -79,7 +79,7 @@ describe("Phase 8 Live API Security, Multi-User Isolation & Neon Persistence", (
 
   it("blocks unauthenticated requests across protected routes & APIs while serving /", async () => {
     const anon = createCookieSession(randomTestIp(2));
-    for (const p of ["/dashboard", "/planner", "/subjects", "/analytics", "/settings"]) {
+    for (const p of ["/dashboard", "/planner", "/subjects", "/quick-tasks", "/analytics", "/settings"]) {
       const res = await anon.request(p);
       assert.equal(res.status, 307, `Expected 307 redirect for ${p}`);
       assert.ok((res.headers.get("location") || "").startsWith("/login"));
@@ -90,6 +90,7 @@ describe("Phase 8 Live API Security, Multi-User Isolation & Neon Persistence", (
       "/api/tasks",
       "/api/subjects",
       "/api/events",
+      "/api/quick-tasks",
       "/api/settings",
       "/api/rest-days",
       "/api/analytics/summary",
@@ -595,5 +596,168 @@ describe("Phase 8 Live API Security, Multi-User Isolation & Neon Persistence", (
     assert.equal((await clientA.request(`/api/events/${evExamId}`, { method: "DELETE" })).status, 200);
     assert.equal((await clientA.request(`/api/events/${evAssignId}`, { method: "DELETE" })).status, 200);
     assert.equal((await clientA.request(`/api/events/${evMultiId}`, { method: "DELETE" })).status, 200);
+
+    // --- Quick Tasks 2.0 CRUD, required dueDate, editing, completion, two-user & streak isolation ---
+    // Creation without date, with empty date, or with invalid date must return 400
+    assert.equal(
+      (
+        await clientA.request("/api/quick-tasks", {
+          method: "POST",
+          json: { title: "Missing date" },
+        })
+      ).status,
+      400
+    );
+    assert.equal(
+      (
+        await clientA.request("/api/quick-tasks", {
+          method: "POST",
+          json: { title: "Empty date", dueDate: "" },
+        })
+      ).status,
+      400
+    );
+    assert.equal(
+      (
+        await clientA.request("/api/quick-tasks", {
+          method: "POST",
+          json: { title: "Invalid date", dueDate: "2025-02-29" },
+        })
+      ).status,
+      400
+    );
+    assert.equal(
+      (
+        await clientA.request("/api/quick-tasks", {
+          method: "POST",
+          json: { title: "   ", dueDate: todayKey },
+        })
+      ).status,
+      400
+    );
+    assert.equal(
+      (
+        await clientA.request("/api/quick-tasks", {
+          method: "POST",
+          json: { title: "Bad cat", dueDate: todayKey, category: "ACADEMIC", priority: "CRITICAL" },
+        })
+      ).status,
+      400
+    );
+
+    const qtDated = await clientA.request("/api/quick-tasks", {
+      method: "POST",
+      json: { title: "Call college office", dueDate: todayKey, userId: userBId },
+    });
+    assert.equal(qtDated.status, 201);
+    const qt1Id = qtDated.json.quickTask.id;
+    assert.equal(qtDated.json.quickTask.dueDate, todayKey);
+    assert.equal(qtDated.json.quickTask.priority, "MEDIUM");
+    assert.equal(qtDated.json.quickTask.category, "PERSONAL");
+    assert.equal(qtDated.json.quickTask.status, "PENDING");
+
+    const qtOverdue = await clientA.request("/api/quick-tasks", {
+      method: "POST",
+      json: {
+        title: "Pay electricity bill",
+        description: "Online portal",
+        dueDate: yesterdayKey,
+        priority: "HIGH",
+        category: "FINANCE",
+      },
+    });
+    assert.equal(qtOverdue.status, 201);
+    const qt2Id = qtOverdue.json.quickTask.id;
+
+    // Attempting to clear dueDate via PATCH must be rejected (400)
+    assert.equal(
+      (
+        await clientA.request(`/api/quick-tasks/${qt1Id}`, {
+          method: "PATCH",
+          json: { dueDate: null },
+        })
+      ).status,
+      400
+    );
+
+    // Edit priority, category, title, and dueDate
+    const qtUpdated = await clientA.request(`/api/quick-tasks/${qt1Id}`, {
+      method: "PATCH",
+      json: {
+        title: "Call registrar office",
+        dueDate: addDays(todayKey, 2),
+        priority: "HIGH",
+        category: "CALLS",
+      },
+    });
+    assert.equal(qtUpdated.status, 200);
+    assert.equal(qtUpdated.json.quickTask.dueDate, addDays(todayKey, 2));
+    assert.equal(qtUpdated.json.quickTask.priority, "HIGH");
+    assert.equal(qtUpdated.json.quickTask.category, "CALLS");
+
+    // Date-range & OVERDUE / UPCOMING queries
+    const qtOverdueList = await clientA.request("/api/quick-tasks?status=OVERDUE");
+    assert.equal(qtOverdueList.status, 200);
+    assert.ok(qtOverdueList.json.quickTasks.some((q) => q.id === qt2Id));
+    assert.equal(qtOverdueList.json.quickTasks.some((q) => q.id === qt1Id), false);
+
+    const qtUpcomingRange = await clientA.request(
+      `/api/quick-tasks?status=UPCOMING&from=${addDays(todayKey, 1)}&to=${addDays(todayKey, 3)}`
+    );
+    assert.equal(qtUpcomingRange.status, 200);
+    assert.ok(qtUpcomingRange.json.quickTasks.some((q) => q.id === qt1Id));
+
+    // Complete overdue quick task -> completedAt set, disappears from OVERDUE, never touches academic streak!
+    const qtDone = await clientA.request(`/api/quick-tasks/${qt2Id}`, {
+      method: "PATCH",
+      json: { status: "COMPLETED" },
+    });
+    assert.equal(qtDone.status, 200);
+    assert.equal(qtDone.json.quickTask.status, "COMPLETED");
+    assert.ok(qtDone.json.quickTask.completedAt);
+
+    // Changing dueDate on a completed task retains completedAt & status
+    const qtMoveCompleted = await clientA.request(`/api/quick-tasks/${qt2Id}`, {
+      method: "PATCH",
+      json: { dueDate: todayKey },
+    });
+    assert.equal(qtMoveCompleted.status, 200);
+    assert.equal(qtMoveCompleted.json.quickTask.status, "COMPLETED");
+    assert.equal(qtMoveCompleted.json.quickTask.completedAt, qtDone.json.quickTask.completedAt);
+
+    const qtOverdueAfterDone = await clientA.request("/api/quick-tasks?status=OVERDUE");
+    assert.equal(qtOverdueAfterDone.json.quickTasks.some((q) => q.id === qt2Id), false);
+
+    // Verify streak, completedToday, study tasks & analytics remain completely untouched
+    const sumAfterQt = await clientA.request("/api/analytics/summary?range=30d");
+    assert.equal(sumAfterQt.json.streakMetrics.completedToday, 0);
+    assert.equal(sumAfterQt.json.streakMetrics.currentStreak, 0);
+    assert.equal(sumAfterQt.json.streakMetrics.longestStreak, 0);
+    assert.equal(sumAfterQt.json.streakMetrics.totalProductiveDays, 0);
+    assert.equal(sumAfterQt.json.analytics.totalCompletedTasks, 0);
+
+    // Reopen completed quick task -> clears completedAt and restores overdue if dueDate < today
+    const qtReopen = await clientA.request(`/api/quick-tasks/${qt2Id}`, {
+      method: "PATCH",
+      json: { status: "PENDING", dueDate: yesterdayKey },
+    });
+    assert.equal(qtReopen.status, 200);
+    assert.equal(qtReopen.json.quickTask.completedAt, null);
+    assert.equal(qtReopen.json.quickTask.dueDate, yesterdayKey);
+
+    // Two-user isolation for Quick Tasks
+    assert.equal((await clientB.request(`/api/quick-tasks/${qt1Id}`)).status, 404);
+    assert.equal(
+      (await clientB.request(`/api/quick-tasks/${qt1Id}`, { method: "PATCH", json: { title: "Hijack" } })).status,
+      404
+    );
+    assert.equal((await clientB.request(`/api/quick-tasks/${qt1Id}`, { method: "DELETE" })).status, 404);
+    const listBQt = await clientB.request("/api/quick-tasks");
+    assert.equal(listBQt.json.quickTasks.length, 0);
+
+    // Delete both pending and completed quick tasks cleanly
+    assert.equal((await clientA.request(`/api/quick-tasks/${qt1Id}`, { method: "DELETE" })).status, 200);
+    await clientA.request(`/api/quick-tasks/${qt2Id}`, { method: "PATCH", json: { status: "COMPLETED" } });
+    assert.equal((await clientA.request(`/api/quick-tasks/${qt2Id}`, { method: "DELETE" })).status, 200);
   });
 });

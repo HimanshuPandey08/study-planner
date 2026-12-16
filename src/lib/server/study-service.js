@@ -133,6 +133,23 @@ export function serializeEvent(event) {
   };
 }
 
+export function serializeQuickTask(quickTask) {
+  return {
+    id: quickTask.id,
+    title: quickTask.title,
+    description: quickTask.description || "",
+    dueDate: utcDateToDateKey(quickTask.dueDate),
+    priority: quickTask.priority,
+    category: quickTask.category,
+    status: quickTask.status,
+    completedAt: quickTask.completedAt
+      ? quickTask.completedAt.toISOString()
+      : null,
+    createdAt: quickTask.createdAt.toISOString(),
+    updatedAt: quickTask.updatedAt.toISOString(),
+  };
+}
+
 export async function ensureUserSettings(db = prisma, userId) {
   if (!userId) {
     throw new AppHttpError("Authenticated user ID is required.", 401);
@@ -487,7 +504,7 @@ export async function getBootstrapData(userId, sessionUser = null) {
   return withTransientDbRetry(async () => {
     const rawSettings = await ensureUserSettings(prisma, userId);
 
-    const [subjects, tasks, activities, rawRestDays, rawEvents, dbUser] =
+    const [subjects, tasks, activities, rawRestDays, rawEvents, rawQuickTasks, dbUser] =
       await Promise.all([
         prisma.subject.findMany({
           where: { userId },
@@ -508,6 +525,10 @@ export async function getBootstrapData(userId, sessionUser = null) {
         prisma.event.findMany({
           where: { userId },
           orderBy: [{ startDate: "asc" }, { createdAt: "desc" }],
+        }),
+        prisma.quickTask.findMany({
+          where: { userId },
+          orderBy: [{ createdAt: "desc" }],
         }),
         sessionUser
           ? Promise.resolve(sessionUser)
@@ -531,6 +552,7 @@ export async function getBootstrapData(userId, sessionUser = null) {
     const serializedActivities = activities.map(serializeActivity);
     const serializedRestDays = rawRestDays.map(serializeRestDay);
     const serializedEvents = rawEvents.map(serializeEvent);
+    const serializedQuickTasks = rawQuickTasks.map(serializeQuickTask);
 
     const computedStreak = calculateStreakMetrics(
       serializedTasks,
@@ -548,6 +570,7 @@ export async function getBootstrapData(userId, sessionUser = null) {
       activities: serializedActivities,
       restDays: serializedRestDays,
       events: serializedEvents,
+      quickTasks: serializedQuickTasks,
       settings,
       todayKey,
       streakSummary: {

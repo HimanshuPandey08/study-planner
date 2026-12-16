@@ -1,11 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarPlus, ChevronDown, ListPlus, Plus } from "lucide-react";
+import {
+  CalendarPlus,
+  ChevronDown,
+  ListChecks,
+  ListPlus,
+  Plus,
+} from "lucide-react";
 
 export function DateActionMenu({
   dateKey,
   onAddTask,
+  onAddQuickTask,
   onAddEvent,
   label = "Add",
   compact = false,
@@ -43,7 +50,7 @@ export function DateActionMenu({
           }}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={`Add task or event on ${dateKey}`}
+          aria-label={`Add item on ${dateKey}`}
           className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/12 transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
@@ -83,6 +90,22 @@ export function DateActionMenu({
             <ListPlus className="h-4 w-4 text-[var(--accent-blue)] shrink-0" />
             <span>Add Study Task</span>
           </button>
+
+          {onAddQuickTask && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen(false);
+                onAddQuickTask(dateKey);
+              }}
+              className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] transition-colors cursor-pointer"
+            >
+              <ListChecks className="h-4 w-4 text-[var(--accent-orange)] shrink-0" />
+              <span>Add Quick Task</span>
+            </button>
+          )}
 
           <button
             type="button"

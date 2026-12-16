@@ -304,6 +304,40 @@ export type EnumEventStatusNullableWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
 }
 
+export type EnumQuickTaskCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskCategory | Prisma.EnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskCategoryFilter<$PrismaModel> | $Enums.QuickTaskCategory
+}
+
+export type EnumQuickTaskStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskStatus | Prisma.EnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskStatusFilter<$PrismaModel> | $Enums.QuickTaskStatus
+}
+
+export type EnumQuickTaskCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskCategory | Prisma.EnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskCategoryWithAggregatesFilter<$PrismaModel> | $Enums.QuickTaskCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumQuickTaskCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumQuickTaskCategoryFilter<$PrismaModel>
+}
+
+export type EnumQuickTaskStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskStatus | Prisma.EnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskStatusWithAggregatesFilter<$PrismaModel> | $Enums.QuickTaskStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumQuickTaskStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumQuickTaskStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -605,6 +639,40 @@ export type NestedEnumEventStatusNullableWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEventStatusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumQuickTaskCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskCategory | Prisma.EnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskCategoryFilter<$PrismaModel> | $Enums.QuickTaskCategory
+}
+
+export type NestedEnumQuickTaskStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskStatus | Prisma.EnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskStatusFilter<$PrismaModel> | $Enums.QuickTaskStatus
+}
+
+export type NestedEnumQuickTaskCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskCategory | Prisma.EnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskCategory[] | Prisma.ListEnumQuickTaskCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskCategoryWithAggregatesFilter<$PrismaModel> | $Enums.QuickTaskCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumQuickTaskCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumQuickTaskCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumQuickTaskStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.QuickTaskStatus | Prisma.EnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.QuickTaskStatus[] | Prisma.ListEnumQuickTaskStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumQuickTaskStatusWithAggregatesFilter<$PrismaModel> | $Enums.QuickTaskStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumQuickTaskStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumQuickTaskStatusFilter<$PrismaModel>
 }
 
 

@@ -57,7 +57,7 @@ export function UpcomingEvents() {
             href="/planner?focus=events"
             className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)] hover:underline shrink-0"
           >
-            View all events
+            View All Events
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         }

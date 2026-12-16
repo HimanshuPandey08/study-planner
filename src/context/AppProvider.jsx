@@ -13,6 +13,7 @@ import {
   DEFAULT_DAILY_TARGET,
   DEFAULT_TIMEZONE,
   EVENT_STATUS,
+  QUICK_TASK_STATUS,
   TASK_STATUS,
 } from "@/lib/constants";
 import {
@@ -80,6 +81,7 @@ export function AppProvider({
   const [subjects, setSubjects] = useState(initialData?.subjects || []);
   const [tasks, setTasks] = useState(initialData?.tasks || []);
   const [events, setEvents] = useState(initialData?.events || []);
+  const [quickTasks, setQuickTasks] = useState(initialData?.quickTasks || []);
   const [settings, setSettings] = useState(initialSettings);
   const [activities, setActivities] = useState(initialData?.activities || []);
   const [restDays, setRestDays] = useState(initialData?.restDays || []);
@@ -95,6 +97,7 @@ export function AppProvider({
   const [toasts, setToasts] = useState([]);
   const toastTimersRef = useRef(new Map());
   const pendingToggleIdsRef = useRef(new Set());
+  const pendingQuickToggleIdsRef = useRef(new Set());
   const settingsSeqRef = useRef(0);
   const settingsInFlightRef = useRef(false);
   const settingsSnapshotRef = useRef(initialSettings);
@@ -114,6 +117,13 @@ export function AppProvider({
   });
 
   const [viewingEventId, setViewingEventId] = useState(null);
+  const [viewingQuickTaskId, setViewingQuickTaskId] = useState(null);
+
+  const [quickTaskModalState, setQuickTaskModalState] = useState({
+    isOpen: false,
+    editingQuickTask: null,
+    defaultDate: null,
+  });
 
   useEffect(() => {
     setServerThemeSyncEnabled(true);
@@ -169,6 +179,7 @@ export function AppProvider({
       setSubjects(data.subjects || []);
       setTasks(data.tasks || []);
       setEvents(data.events || []);
+      setQuickTasks(data.quickTasks || []);
       setSettings(nextSettings);
       setActivities(data.activities || []);
       setRestDays(data.restDays || []);
@@ -275,6 +286,38 @@ export function AppProvider({
 
   const closeEventDetails = useCallback(() => {
     setViewingEventId(null);
+  }, []);
+
+  const openQuickTaskModal = useCallback(
+    ({ quickTask = null, defaultDate = null } = {}) => {
+      setViewingQuickTaskId(null);
+      setQuickTaskModalState({
+        isOpen: true,
+        editingQuickTask: quickTask,
+        defaultDate,
+      });
+    },
+    []
+  );
+
+  const closeQuickTaskModal = useCallback(() => {
+    setQuickTaskModalState({
+      isOpen: false,
+      editingQuickTask: null,
+      defaultDate: null,
+    });
+  }, []);
+
+  const openQuickTaskDetails = useCallback((quickTaskOrId) => {
+    const id =
+      typeof quickTaskOrId === "string" ? quickTaskOrId : quickTaskOrId?.id;
+    if (id) {
+      setViewingQuickTaskId(id);
+    }
+  }, []);
+
+  const closeQuickTaskDetails = useCallback(() => {
+    setViewingQuickTaskId(null);
   }, []);
 
   // --- Task Actions ---
@@ -686,6 +729,132 @@ export function AppProvider({
     [notify]
   );
 
+  // --- Quick Task Actions (independent personal to-dos; never touch streaks) ---
+  const createQuickTask = useCallback(
+    async (input) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest("/api/quick-tasks", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+        setQuickTasks((prev) => [payload.quickTask, ...prev]);
+        notify("Quick task added.");
+        return payload.quickTask;
+      } catch (err) {
+        const msg = err.message || "Failed to create quick task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const updateQuickTask = useCallback(
+    async (quickTaskId, updates) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const payload = await apiRequest(`/api/quick-tasks/${quickTaskId}`, {
+          method: "PATCH",
+          body: JSON.stringify(updates),
+        });
+        setQuickTasks((prev) =>
+          prev.map((qt) => (qt.id === quickTaskId ? payload.quickTask : qt))
+        );
+        notify("Quick task updated.");
+        return payload.quickTask;
+      } catch (err) {
+        const msg = err.message || "Failed to update quick task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
+  const toggleQuickTaskStatus = useCallback(
+    async (quickTaskId) => {
+      if (pendingQuickToggleIdsRef.current.has(quickTaskId)) return null;
+      const existing = quickTasks.find((qt) => qt.id === quickTaskId);
+      if (!existing) return null;
+
+      pendingQuickToggleIdsRef.current.add(quickTaskId);
+      const completing = existing.status !== QUICK_TASK_STATUS.COMPLETED;
+      const nextStatus = completing
+        ? QUICK_TASK_STATUS.COMPLETED
+        : QUICK_TASK_STATUS.PENDING;
+      const nowIso = new Date().toISOString();
+
+      const snapshotQuickTasks = quickTasks;
+      setQuickTasks((prev) =>
+        prev.map((qt) =>
+          qt.id === quickTaskId
+            ? {
+                ...qt,
+                status: nextStatus,
+                completedAt: completing ? nowIso : null,
+                updatedAt: nowIso,
+              }
+            : qt
+        )
+      );
+
+      try {
+        const payload = await apiRequest(`/api/quick-tasks/${quickTaskId}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        setQuickTasks((prev) =>
+          prev.map((qt) => (qt.id === quickTaskId ? payload.quickTask : qt))
+        );
+        notify(
+          completing ? "Quick task completed." : "Quick task reopened."
+        );
+        return payload.quickTask;
+      } catch (err) {
+        setQuickTasks(snapshotQuickTasks);
+        const msg = err.message || "Failed to update quick task.";
+        notify(msg, "error");
+        return null;
+      } finally {
+        pendingQuickToggleIdsRef.current.delete(quickTaskId);
+      }
+    },
+    [quickTasks, notify]
+  );
+
+  const deleteQuickTask = useCallback(
+    async (quickTaskId) => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        await apiRequest(`/api/quick-tasks/${quickTaskId}`, {
+          method: "DELETE",
+        });
+        setQuickTasks((prev) => prev.filter((qt) => qt.id !== quickTaskId));
+        setViewingQuickTaskId((prev) => (prev === quickTaskId ? null : prev));
+        notify("Quick task deleted.");
+        return true;
+      } catch (err) {
+        const msg = err.message || "Failed to delete quick task.";
+        setError(msg);
+        notify(msg, "error");
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [notify]
+  );
+
   // --- Rest Day Actions ---
   const createRestDay = useCallback(
     async (input) => {
@@ -878,6 +1047,11 @@ export function AppProvider({
     [events, viewingEventId]
   );
 
+  const viewingQuickTask = useMemo(
+    () => quickTasks.find((qt) => qt.id === viewingQuickTaskId) || null,
+    [quickTasks, viewingQuickTaskId]
+  );
+
   const value = useMemo(
     () => ({
       user,
@@ -885,6 +1059,7 @@ export function AppProvider({
       subjects,
       tasks,
       events,
+      quickTasks,
       settings,
       activities,
       restDays,
@@ -921,6 +1096,16 @@ export function AppProvider({
       updateEvent,
       toggleEventStatus,
       deleteEvent,
+      quickTaskModalState,
+      openQuickTaskModal,
+      closeQuickTaskModal,
+      viewingQuickTask,
+      openQuickTaskDetails,
+      closeQuickTaskDetails,
+      createQuickTask,
+      updateQuickTask,
+      toggleQuickTaskStatus,
+      deleteQuickTask,
       createSubject,
       updateSubject,
       deleteSubject,
@@ -935,6 +1120,7 @@ export function AppProvider({
       subjects,
       tasks,
       events,
+      quickTasks,
       settings,
       activities,
       restDays,
@@ -971,6 +1157,16 @@ export function AppProvider({
       updateEvent,
       toggleEventStatus,
       deleteEvent,
+      quickTaskModalState,
+      openQuickTaskModal,
+      closeQuickTaskModal,
+      viewingQuickTask,
+      openQuickTaskDetails,
+      closeQuickTaskDetails,
+      createQuickTask,
+      updateQuickTask,
+      toggleQuickTaskStatus,
+      deleteQuickTask,
       createSubject,
       updateSubject,
       deleteSubject,

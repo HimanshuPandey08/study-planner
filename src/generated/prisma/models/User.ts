@@ -222,6 +222,7 @@ export type UserWhereInput = {
   dailyActivities?: Prisma.DailyActivityListRelationFilter
   restDays?: Prisma.RestDayListRelationFilter
   events?: Prisma.EventListRelationFilter
+  quickTasks?: Prisma.QuickTaskListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -242,6 +243,7 @@ export type UserOrderByWithRelationInput = {
   dailyActivities?: Prisma.DailyActivityOrderByRelationAggregateInput
   restDays?: Prisma.RestDayOrderByRelationAggregateInput
   events?: Prisma.EventOrderByRelationAggregateInput
+  quickTasks?: Prisma.QuickTaskOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -265,6 +267,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   dailyActivities?: Prisma.DailyActivityListRelationFilter
   restDays?: Prisma.RestDayListRelationFilter
   events?: Prisma.EventListRelationFilter
+  quickTasks?: Prisma.QuickTaskListRelationFilter
 }, "id" | "email" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -315,6 +318,7 @@ export type UserCreateInput = {
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -335,6 +339,7 @@ export type UserUncheckedCreateInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -355,6 +360,7 @@ export type UserUpdateInput = {
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -375,6 +381,7 @@ export type UserUncheckedUpdateInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -582,6 +589,20 @@ export type UserUpdateOneRequiredWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEventsInput, Prisma.UserUpdateWithoutEventsInput>, Prisma.UserUncheckedUpdateWithoutEventsInput>
 }
 
+export type UserCreateNestedOneWithoutQuickTasksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuickTasksInput, Prisma.UserUncheckedCreateWithoutQuickTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuickTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutQuickTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuickTasksInput, Prisma.UserUncheckedCreateWithoutQuickTasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuickTasksInput
+  upsert?: Prisma.UserUpsertWithoutQuickTasksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQuickTasksInput, Prisma.UserUpdateWithoutQuickTasksInput>, Prisma.UserUncheckedUpdateWithoutQuickTasksInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id: string
   name: string
@@ -599,6 +620,7 @@ export type UserCreateWithoutSessionsInput = {
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -618,6 +640,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -653,6 +676,7 @@ export type UserUpdateWithoutSessionsInput = {
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -672,6 +696,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -691,6 +716,7 @@ export type UserCreateWithoutAccountsInput = {
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -710,6 +736,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -745,6 +772,7 @@ export type UserUpdateWithoutAccountsInput = {
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -764,6 +792,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubjectsInput = {
@@ -783,6 +812,7 @@ export type UserCreateWithoutSubjectsInput = {
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubjectsInput = {
@@ -802,6 +832,7 @@ export type UserUncheckedCreateWithoutSubjectsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubjectsInput = {
@@ -837,6 +868,7 @@ export type UserUpdateWithoutSubjectsInput = {
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubjectsInput = {
@@ -856,6 +888,7 @@ export type UserUncheckedUpdateWithoutSubjectsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTasksInput = {
@@ -875,6 +908,7 @@ export type UserCreateWithoutTasksInput = {
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTasksInput = {
@@ -894,6 +928,7 @@ export type UserUncheckedCreateWithoutTasksInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTasksInput = {
@@ -929,6 +964,7 @@ export type UserUpdateWithoutTasksInput = {
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTasksInput = {
@@ -948,6 +984,7 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSettingsInput = {
@@ -967,6 +1004,7 @@ export type UserCreateWithoutSettingsInput = {
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSettingsInput = {
@@ -986,6 +1024,7 @@ export type UserUncheckedCreateWithoutSettingsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSettingsInput = {
@@ -1021,6 +1060,7 @@ export type UserUpdateWithoutSettingsInput = {
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSettingsInput = {
@@ -1040,6 +1080,7 @@ export type UserUncheckedUpdateWithoutSettingsInput = {
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyActivitiesInput = {
@@ -1059,6 +1100,7 @@ export type UserCreateWithoutDailyActivitiesInput = {
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyActivitiesInput = {
@@ -1078,6 +1120,7 @@ export type UserUncheckedCreateWithoutDailyActivitiesInput = {
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyActivitiesInput = {
@@ -1113,6 +1156,7 @@ export type UserUpdateWithoutDailyActivitiesInput = {
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyActivitiesInput = {
@@ -1132,6 +1176,7 @@ export type UserUncheckedUpdateWithoutDailyActivitiesInput = {
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRestDaysInput = {
@@ -1151,6 +1196,7 @@ export type UserCreateWithoutRestDaysInput = {
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   events?: Prisma.EventCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestDaysInput = {
@@ -1170,6 +1216,7 @@ export type UserUncheckedCreateWithoutRestDaysInput = {
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestDaysInput = {
@@ -1205,6 +1252,7 @@ export type UserUpdateWithoutRestDaysInput = {
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestDaysInput = {
@@ -1224,6 +1272,7 @@ export type UserUncheckedUpdateWithoutRestDaysInput = {
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEventsInput = {
@@ -1243,6 +1292,7 @@ export type UserCreateWithoutEventsInput = {
   settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
   dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEventsInput = {
@@ -1262,6 +1312,7 @@ export type UserUncheckedCreateWithoutEventsInput = {
   settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
   dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
   restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
+  quickTasks?: Prisma.QuickTaskUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEventsInput = {
@@ -1297,6 +1348,7 @@ export type UserUpdateWithoutEventsInput = {
   settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
   dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEventsInput = {
@@ -1316,6 +1368,103 @@ export type UserUncheckedUpdateWithoutEventsInput = {
   settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
   dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
   restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
+  quickTasks?: Prisma.QuickTaskUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutQuickTasksInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  username?: string | null
+  displayUsername?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  subjects?: Prisma.SubjectCreateNestedManyWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsCreateNestedOneWithoutUserInput
+  dailyActivities?: Prisma.DailyActivityCreateNestedManyWithoutUserInput
+  restDays?: Prisma.RestDayCreateNestedManyWithoutUserInput
+  events?: Prisma.EventCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutQuickTasksInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  username?: string | null
+  displayUsername?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  subjects?: Prisma.SubjectUncheckedCreateNestedManyWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  settings?: Prisma.UserSettingsUncheckedCreateNestedOneWithoutUserInput
+  dailyActivities?: Prisma.DailyActivityUncheckedCreateNestedManyWithoutUserInput
+  restDays?: Prisma.RestDayUncheckedCreateNestedManyWithoutUserInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutQuickTasksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuickTasksInput, Prisma.UserUncheckedCreateWithoutQuickTasksInput>
+}
+
+export type UserUpsertWithoutQuickTasksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutQuickTasksInput, Prisma.UserUncheckedUpdateWithoutQuickTasksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuickTasksInput, Prisma.UserUncheckedCreateWithoutQuickTasksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutQuickTasksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutQuickTasksInput, Prisma.UserUncheckedUpdateWithoutQuickTasksInput>
+}
+
+export type UserUpdateWithoutQuickTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  subjects?: Prisma.SubjectUpdateManyWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUpdateOneWithoutUserNestedInput
+  dailyActivities?: Prisma.DailyActivityUpdateManyWithoutUserNestedInput
+  restDays?: Prisma.RestDayUpdateManyWithoutUserNestedInput
+  events?: Prisma.EventUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutQuickTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  username?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  subjects?: Prisma.SubjectUncheckedUpdateManyWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  settings?: Prisma.UserSettingsUncheckedUpdateOneWithoutUserNestedInput
+  dailyActivities?: Prisma.DailyActivityUncheckedUpdateManyWithoutUserNestedInput
+  restDays?: Prisma.RestDayUncheckedUpdateManyWithoutUserNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1331,6 +1480,7 @@ export type UserCountOutputType = {
   dailyActivities: number
   restDays: number
   events: number
+  quickTasks: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1341,6 +1491,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   dailyActivities?: boolean | UserCountOutputTypeCountDailyActivitiesArgs
   restDays?: boolean | UserCountOutputTypeCountRestDaysArgs
   events?: boolean | UserCountOutputTypeCountEventsArgs
+  quickTasks?: boolean | UserCountOutputTypeCountQuickTasksArgs
 }
 
 /**
@@ -1402,6 +1553,13 @@ export type UserCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.EventWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountQuickTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuickTaskWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1421,6 +1579,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   dailyActivities?: boolean | Prisma.User$dailyActivitiesArgs<ExtArgs>
   restDays?: boolean | Prisma.User$restDaysArgs<ExtArgs>
   events?: boolean | Prisma.User$eventsArgs<ExtArgs>
+  quickTasks?: boolean | Prisma.User$quickTasksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1470,6 +1629,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   dailyActivities?: boolean | Prisma.User$dailyActivitiesArgs<ExtArgs>
   restDays?: boolean | Prisma.User$restDaysArgs<ExtArgs>
   events?: boolean | Prisma.User$eventsArgs<ExtArgs>
+  quickTasks?: boolean | Prisma.User$quickTasksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1486,6 +1646,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dailyActivities: Prisma.$DailyActivityPayload<ExtArgs>[]
     restDays: Prisma.$RestDayPayload<ExtArgs>[]
     events: Prisma.$EventPayload<ExtArgs>[]
+    quickTasks: Prisma.$QuickTaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1899,6 +2060,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   dailyActivities<T extends Prisma.User$dailyActivitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dailyActivitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   restDays<T extends Prisma.User$restDaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$restDaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.User$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  quickTasks<T extends Prisma.User$quickTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quickTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuickTaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2514,6 +2676,30 @@ export type User$eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.EventScalarFieldEnum | Prisma.EventScalarFieldEnum[]
+}
+
+/**
+ * User.quickTasks
+ */
+export type User$quickTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuickTask
+   */
+  select?: Prisma.QuickTaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuickTask
+   */
+  omit?: Prisma.QuickTaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuickTaskInclude<ExtArgs> | null
+  where?: Prisma.QuickTaskWhereInput
+  orderBy?: Prisma.QuickTaskOrderByWithRelationInput | Prisma.QuickTaskOrderByWithRelationInput[]
+  cursor?: Prisma.QuickTaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuickTaskScalarFieldEnum | Prisma.QuickTaskScalarFieldEnum[]
 }
 
 /**

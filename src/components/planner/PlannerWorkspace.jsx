@@ -2,7 +2,14 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CalendarDays, CalendarPlus, Coffee, ListFilter, Plus } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  Coffee,
+  ListChecks,
+  ListFilter,
+  Plus,
+} from "lucide-react";
 import {
   addDays,
   addMonths,
@@ -22,7 +29,17 @@ import {
   groupEventsByDate,
   sortEventsChronologically,
 } from "@/lib/event-utils";
-import { TASK_STATUS } from "@/lib/constants";
+import {
+  filterQuickTasks,
+  groupQuickTasksByDate,
+  sortQuickTasks,
+} from "@/lib/quick-task-utils";
+import {
+  PRIORITIES,
+  QUICK_TASK_CATEGORY_OPTIONS,
+  QUICK_TASK_STATUS,
+  TASK_STATUS,
+} from "@/lib/constants";
 import { useApp } from "@/context/AppProvider";
 import { Button } from "@/components/common/Button";
 import { Card, CardHeader } from "@/components/common/Card";
@@ -35,6 +52,8 @@ import { EventFilters } from "@/components/events/EventFilters";
 import { EventCard } from "@/components/events/EventCard";
 import { DeleteEventDialog } from "@/components/events/DeleteEventDialog";
 import { DateActionMenu } from "@/components/events/DateActionMenu";
+import { QuickTaskItem } from "@/components/quick-tasks/QuickTaskItem";
+import { DeleteQuickTaskDialog } from "@/components/quick-tasks/DeleteQuickTaskDialog";
 import { RestDayModal } from "@/components/rest-days/RestDayModal";
 import { CalendarHeader } from "./CalendarHeader";
 import { MonthView } from "./MonthView";
@@ -55,6 +74,13 @@ const DEFAULT_EVENT_FILTERS = {
   search: "",
 };
 
+const DEFAULT_QUICK_TASK_FILTERS = {
+  status: "ALL",
+  category: "ALL",
+  priority: "ALL",
+  search: "",
+};
+
 export function PlannerWorkspace() {
   const searchParams = useSearchParams();
   const urlDateParam = searchParams.get("date");
@@ -62,6 +88,7 @@ export function PlannerWorkspace() {
 
   const {
     tasks,
+    quickTasks,
     events,
     subjects,
     subjectMap,
@@ -75,6 +102,10 @@ export function PlannerWorkspace() {
     toggleTaskStatus,
     deleteTask,
     rescheduleTask,
+    openQuickTaskModal,
+    openQuickTaskDetails,
+    toggleQuickTaskStatus,
+    deleteQuickTask,
     openEventModal,
     openEventDetails,
     toggleEventStatus,
@@ -84,7 +115,7 @@ export function PlannerWorkspace() {
 
   const [view, setView] = useState("month");
   const [pickedDate, setPickedDate] = useState(null);
-  const [displayScope, setDisplayScope] = useState("BOTH"); // BOTH | TASKS | EVENTS
+  const [displayScope, setDisplayScope] = useState("ALL"); // ALL | TASKS | QUICK_TASKS | EVENTS
   const [filterPanel, setFilterPanel] = useState(
     focusParam === "events" ? "EVENTS" : "TASKS"
   );
@@ -92,9 +123,13 @@ export function PlannerWorkspace() {
     focusParam === "events"
   );
   const [taskFilters, setTaskFilters] = useState(DEFAULT_TASK_FILTERS);
+  const [quickTaskFilters, setQuickTaskFilters] = useState(
+    DEFAULT_QUICK_TASK_FILTERS
+  );
   const [eventFilters, setEventFilters] = useState(DEFAULT_EVENT_FILTERS);
   const [sortBy, setSortBy] = useState("default");
   const [deletingTask, setDeletingTask] = useState(null);
+  const [deletingQuickTask, setDeletingQuickTask] = useState(null);
   const [deletingEvent, setDeletingEvent] = useState(null);
   const [reschedulingTask, setReschedulingTask] = useState(null);
   const [restModalOpen, setRestModalOpen] = useState(false);
@@ -111,8 +146,10 @@ export function PlannerWorkspace() {
     setSelectedPlannerDate(dateKey);
   };
 
-  const showTasks = displayScope !== "EVENTS";
-  const showEvents = displayScope !== "TASKS";
+  const showTasks = displayScope === "ALL" || displayScope === "TASKS";
+  const showQuickTasks =
+    displayScope === "ALL" || displayScope === "QUICK_TASKS";
+  const showEvents = displayScope === "ALL" || displayScope === "EVENTS";
 
   const filteredTasks = useMemo(
     () => sortTasks(filterTasks(tasks, taskFilters, todayKey), sortBy),
@@ -122,6 +159,20 @@ export function PlannerWorkspace() {
   const tasksByDate = useMemo(
     () => groupTasksByScheduledDate(filteredTasks, sortBy),
     [filteredTasks, sortBy]
+  );
+
+  const filteredQuickTasks = useMemo(
+    () =>
+      sortQuickTasks(
+        filterQuickTasks(quickTasks, quickTaskFilters, todayKey),
+        todayKey
+      ),
+    [quickTasks, quickTaskFilters, todayKey]
+  );
+
+  const quickTasksByDate = useMemo(
+    () => groupQuickTasksByDate(filteredQuickTasks, todayKey),
+    [filteredQuickTasks, todayKey]
   );
 
   const filteredEvents = useMemo(
@@ -140,6 +191,11 @@ export function PlannerWorkspace() {
   const selectedDateTasks = useMemo(
     () => (showTasks ? tasksByDate.get(selectedDate) || [] : []),
     [showTasks, tasksByDate, selectedDate]
+  );
+
+  const selectedDateQuickTasks = useMemo(
+    () => (showQuickTasks ? quickTasksByDate.get(selectedDate) || [] : []),
+    [showQuickTasks, quickTasksByDate, selectedDate]
   );
 
   const selectedDateEvents = useMemo(
@@ -184,6 +240,12 @@ export function PlannerWorkspace() {
     (sum, t) => sum + (Number(t.estimatedMinutes) || 0),
     0
   );
+
+  const selectedDaySubtitle = `${selectedDateEvents.length} event${
+    selectedDateEvents.length === 1 ? "" : "s"
+  } • ${selectedDateTasks.length} study (${selectedCompletedCount} done, ${formatDuration(
+    selectedPlannedMinutes
+  )}) • ${selectedDateQuickTasks.length} quick`;
 
   const renderSelectedDayPanelContent = () => (
     <div className="space-y-4">
@@ -302,6 +364,53 @@ export function PlannerWorkspace() {
           )}
         </div>
       )}
+
+      {/* Selected Date Quick Tasks */}
+      {showQuickTasks && (
+        <div
+          className={`space-y-2.5 ${
+            showEvents || showTasks
+              ? "pt-3 border-t border-[var(--border-divider)]"
+              : ""
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] inline-flex items-center gap-1.5">
+              <ListChecks className="h-3.5 w-3.5 text-[var(--accent-orange)]" />
+              Quick Tasks ({selectedDateQuickTasks.length})
+            </h4>
+            <button
+              type="button"
+              onClick={() => openQuickTaskModal({ defaultDate: selectedDate })}
+              className="text-xs font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
+            >
+              + Add Quick Task
+            </button>
+          </div>
+
+          {selectedDateQuickTasks.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-secondary)]/55 px-3.5 py-2.5 text-xs text-[var(--text-muted)]">
+              No personal quick tasks due on this date.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {selectedDateQuickTasks.map((qt) => (
+                <QuickTaskItem
+                  key={qt.id}
+                  quickTask={qt}
+                  todayKey={todayKey}
+                  dateFormat={settings.dateFormat}
+                  timezone={settings.timezone}
+                  onToggle={toggleQuickTaskStatus}
+                  onOpenDetails={openQuickTaskDetails}
+                  onEdit={(item) => openQuickTaskModal({ quickTask: item })}
+                  onDelete={setDeletingQuickTask}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 
@@ -318,20 +427,27 @@ export function PlannerWorkspace() {
         onNext={handleNext}
         onToday={handleToday}
         onAddTask={() => openTaskModal({ defaultDate: selectedDate })}
+        onAddQuickTask={() =>
+          openQuickTaskModal({ defaultDate: selectedDate })
+        }
         onAddEvent={() => openEventModal({ defaultDate: selectedDate })}
       />
 
       {/* Calendar Layer Scope & Filter Tab Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
         <div
           className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border-subtle)] shadow-2xs"
           role="group"
           aria-label="Calendar display layers"
         >
           {[
-            { id: "BOTH", label: "Tasks & Events" },
-            { id: "TASKS", label: `Tasks Only (${filteredTasks.length})` },
-            { id: "EVENTS", label: `Events Only (${filteredEvents.length})` },
+            { id: "ALL", label: "All Items" },
+            { id: "TASKS", label: `Study Tasks (${filteredTasks.length})` },
+            {
+              id: "QUICK_TASKS",
+              label: `Quick Tasks (${filteredQuickTasks.length})`,
+            },
+            { id: "EVENTS", label: `Events (${filteredEvents.length})` },
           ].map((opt) => {
             const active = displayScope === opt.id;
             return (
@@ -340,10 +456,8 @@ export function PlannerWorkspace() {
                 type="button"
                 onClick={() => {
                   setDisplayScope(opt.id);
-                  if (opt.id === "EVENTS") {
-                    setFilterPanel("EVENTS");
-                  } else if (opt.id === "TASKS") {
-                    setFilterPanel("TASKS");
+                  if (opt.id !== "ALL") {
+                    setFilterPanel(opt.id);
                   }
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
@@ -359,23 +473,35 @@ export function PlannerWorkspace() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-1 rounded-xl bg-[var(--surface)] border border-[var(--border-subtle)]">
+          <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[var(--surface)] border border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={() => setFilterPanel("TASKS")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 filterPanel === "TASKS"
                   ? "bg-[var(--surface-secondary)] text-[var(--text-primary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <ListFilter className="h-3.5 w-3.5" />
-              Task Filters
+              Study Filters
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterPanel("QUICK_TASKS")}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                filterPanel === "QUICK_TASKS"
+                  ? "bg-[var(--surface-secondary)] text-[var(--text-primary)]"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <ListChecks className="h-3.5 w-3.5" />
+              Quick Filters
             </button>
             <button
               type="button"
               onClick={() => setFilterPanel("EVENTS")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 filterPanel === "EVENTS"
                   ? "bg-[var(--surface-secondary)] text-[var(--text-primary)]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -411,6 +537,81 @@ export function PlannerWorkspace() {
             setSortBy("default");
           }}
         />
+      ) : filterPanel === "QUICK_TASKS" ? (
+        <div className="bg-[var(--surface)] border border-[var(--border-subtle)] rounded-2xl p-3.5 shadow-[var(--card-shadow)] flex flex-wrap items-center gap-2.5">
+          <input
+            type="search"
+            aria-label="Filter calendar quick tasks by keyword"
+            value={quickTaskFilters.search}
+            onChange={(e) =>
+              setQuickTaskFilters({
+                ...quickTaskFilters,
+                search: e.target.value,
+              })
+            }
+            placeholder="Search quick tasks..."
+            className="h-9 flex-1 min-w-[160px] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)]/35"
+          />
+          <select
+            aria-label="Filter calendar quick tasks by status"
+            value={quickTaskFilters.status}
+            onChange={(e) =>
+              setQuickTaskFilters({
+                ...quickTaskFilters,
+                status: e.target.value,
+              })
+            }
+            className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 text-xs font-medium text-[var(--text-primary)]"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value={QUICK_TASK_STATUS.PENDING}>Pending</option>
+            <option value="OVERDUE">Overdue</option>
+            <option value="TODAY">Due Today</option>
+            <option value="UPCOMING">Upcoming</option>
+            <option value={QUICK_TASK_STATUS.COMPLETED}>Completed</option>
+          </select>
+          <select
+            aria-label="Filter calendar quick tasks by priority"
+            value={quickTaskFilters.priority}
+            onChange={(e) =>
+              setQuickTaskFilters({
+                ...quickTaskFilters,
+                priority: e.target.value,
+              })
+            }
+            className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 text-xs font-medium text-[var(--text-primary)]"
+          >
+            <option value="ALL">All Priorities</option>
+            <option value={PRIORITIES.HIGH}>High Priority</option>
+            <option value={PRIORITIES.MEDIUM}>Medium Priority</option>
+            <option value={PRIORITIES.LOW}>Low Priority</option>
+          </select>
+          <select
+            aria-label="Filter calendar quick tasks by category"
+            value={quickTaskFilters.category}
+            onChange={(e) =>
+              setQuickTaskFilters({
+                ...quickTaskFilters,
+                category: e.target.value,
+              })
+            }
+            className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] dark:bg-[var(--surface-secondary)] px-3 text-xs font-medium text-[var(--text-primary)]"
+          >
+            <option value="ALL">All Categories</option>
+            {QUICK_TASK_CATEGORY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setQuickTaskFilters(DEFAULT_QUICK_TASK_FILTERS)}
+          >
+            Reset
+          </Button>
+        </div>
       ) : (
         <EventFilters
           filters={eventFilters}
@@ -481,15 +682,21 @@ export function PlannerWorkspace() {
               todayKey={todayKey}
               startOfWeek={settings.startOfWeek}
               tasksByDate={tasksByDate}
+              quickTasksByDate={quickTasksByDate}
               eventsByDate={eventsByDate}
               subjectMap={subjectMap}
               restInfoByDate={restInfoByDate}
               showTasks={showTasks}
+              showQuickTasks={showQuickTasks}
               showEvents={showEvents}
               onSelectDate={selectDate}
               onOpenEventDetails={openEventDetails}
+              onOpenQuickTaskDetails={openQuickTaskDetails}
               onAddTaskForDate={(dateKey) =>
                 openTaskModal({ defaultDate: dateKey })
+              }
+              onAddQuickTaskForDate={(dateKey) =>
+                openQuickTaskModal({ defaultDate: dateKey })
               }
               onAddEventForDate={(dateKey) =>
                 openEventModal({ defaultDate: dateKey })
@@ -506,13 +713,7 @@ export function PlannerWorkspace() {
                 title={formatDisplayDate(selectedDate, settings.dateFormat, {
                   includeWeekday: true,
                 })}
-                subtitle={`${selectedDateEvents.length} event${
-                  selectedDateEvents.length === 1 ? "" : "s"
-                } • ${selectedDateTasks.length} task${
-                  selectedDateTasks.length === 1 ? "" : "s"
-                } (${selectedCompletedCount} done, ${formatDuration(
-                  selectedPlannedMinutes
-                )})`}
+                subtitle={selectedDaySubtitle}
                 action={
                   <div className="flex items-center gap-1.5">
                     {selectedDate >= todayKey && !selectedRestInfo && (
@@ -529,6 +730,9 @@ export function PlannerWorkspace() {
                       dateKey={selectedDate}
                       label="Add"
                       onAddTask={(dk) => openTaskModal({ defaultDate: dk })}
+                      onAddQuickTask={(dk) =>
+                        openQuickTaskModal({ defaultDate: dk })
+                      }
                       onAddEvent={(dk) => openEventModal({ defaultDate: dk })}
                     />
                   </div>
@@ -548,16 +752,23 @@ export function PlannerWorkspace() {
             todayKey={todayKey}
             startOfWeek={settings.startOfWeek}
             tasksByDate={tasksByDate}
+            quickTasksByDate={quickTasksByDate}
             eventsByDate={eventsByDate}
             subjectMap={subjectMap}
             restInfoByDate={restInfoByDate}
             showTasks={showTasks}
+            showQuickTasks={showQuickTasks}
             showEvents={showEvents}
             onSelectDate={selectDate}
             onToggleTask={toggleTaskStatus}
+            onToggleQuickTask={toggleQuickTaskStatus}
             onOpenEventDetails={openEventDetails}
+            onOpenQuickTaskDetails={openQuickTaskDetails}
             onAddTaskForDate={(dateKey) =>
               openTaskModal({ defaultDate: dateKey })
+            }
+            onAddQuickTaskForDate={(dateKey) =>
+              openQuickTaskModal({ defaultDate: dateKey })
             }
             onAddEventForDate={(dateKey) =>
               openEventModal({ defaultDate: dateKey })
@@ -571,13 +782,7 @@ export function PlannerWorkspace() {
                 settings.dateFormat,
                 { includeWeekday: true }
               )}`}
-              subtitle={`${selectedDateEvents.length} event${
-                selectedDateEvents.length === 1 ? "" : "s"
-              } • ${selectedDateTasks.length} task${
-                selectedDateTasks.length === 1 ? "" : "s"
-              } • ${selectedCompletedCount} completed • ${formatDuration(
-                selectedPlannedMinutes
-              )}`}
+              subtitle={selectedDaySubtitle}
               action={
                 <div className="flex items-center gap-1.5">
                   {selectedDate >= todayKey && !selectedRestInfo && (
@@ -594,6 +799,9 @@ export function PlannerWorkspace() {
                     dateKey={selectedDate}
                     label="Add"
                     onAddTask={(dk) => openTaskModal({ defaultDate: dk })}
+                    onAddQuickTask={(dk) =>
+                      openQuickTaskModal({ defaultDate: dk })
+                    }
                     onAddEvent={(dk) => openEventModal({ defaultDate: dk })}
                   />
                 </div>
@@ -612,21 +820,34 @@ export function PlannerWorkspace() {
           dateFormat={settings.dateFormat}
           timezone={settings.timezone}
           tasks={selectedDateTasks}
+          quickTasks={selectedDateQuickTasks}
           events={selectedDateEvents}
           subjectMap={subjectMap}
           restInfo={selectedRestInfo}
           showTasks={showTasks}
+          showQuickTasks={showQuickTasks}
           showEvents={showEvents}
           onToggleTask={toggleTaskStatus}
           onEditTask={(t) => openTaskModal({ task: t })}
           onDeleteTask={setDeletingTask}
           onRescheduleTask={setReschedulingTask}
+          onToggleQuickTask={toggleQuickTaskStatus}
+          onOpenQuickTaskDetails={openQuickTaskDetails}
+          onEditQuickTask={(qt) => openQuickTaskModal({ quickTask: qt })}
+          onDeleteQuickTask={setDeletingQuickTask}
           onOpenEventDetails={openEventDetails}
           onToggleEventStatus={toggleEventStatus}
           onEditEvent={(ev) => openEventModal({ event: ev })}
           onDeleteEvent={setDeletingEvent}
-          onAddTask={() => openTaskModal({ defaultDate: selectedDate })}
-          onAddEvent={() => openEventModal({ defaultDate: selectedDate })}
+          onAddTask={(dk) =>
+            openTaskModal({ defaultDate: dk || selectedDate })
+          }
+          onAddQuickTask={(dk) =>
+            openQuickTaskModal({ defaultDate: dk || selectedDate })
+          }
+          onAddEvent={(dk) =>
+            openEventModal({ defaultDate: dk || selectedDate })
+          }
           onScheduleRestDay={() => setRestModalOpen(true)}
         />
       )}
@@ -639,6 +860,18 @@ export function PlannerWorkspace() {
           if (deletingTask) {
             await deleteTask(deletingTask.id);
             setDeletingTask(null);
+          }
+        }}
+      />
+
+      <DeleteQuickTaskDialog
+        quickTask={deletingQuickTask}
+        isOpen={Boolean(deletingQuickTask)}
+        onClose={() => setDeletingQuickTask(null)}
+        onConfirm={async () => {
+          if (deletingQuickTask) {
+            await deleteQuickTask(deletingQuickTask.id);
+            setDeletingQuickTask(null);
           }
         }}
       />

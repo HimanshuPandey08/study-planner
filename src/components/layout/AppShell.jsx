@@ -9,6 +9,8 @@ import { MobileNavigation } from "./MobileNavigation";
 import { TaskModal } from "@/components/tasks/TaskModal";
 import { EventModal } from "@/components/events/EventModal";
 import { EventDetailsModal } from "@/components/events/EventDetailsModal";
+import { QuickTaskModal } from "@/components/quick-tasks/QuickTaskModal";
+import { QuickTaskDetailsModal } from "@/components/quick-tasks/QuickTaskDetailsModal";
 import { SpeederLoader } from "@/components/common/SpeederLoader";
 
 export function AppShell({ children }) {
@@ -112,6 +114,8 @@ export function AppShell({ children }) {
       <TaskModal />
       <EventModal />
       <EventDetailsModal />
+      <QuickTaskModal />
+      <QuickTaskDetailsModal />
     </div>
   );
 }
