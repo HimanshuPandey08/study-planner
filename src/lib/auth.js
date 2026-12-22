@@ -68,6 +68,27 @@ export const auth = betterAuth({
     },
     deleteUser: {
       enabled: true,
+      beforeDelete: async (user) => {
+        if (!user?.id) return;
+        const [{ default: prisma }, { deletePrivateNoteFile }] = await Promise.all([
+          import("@/lib/prisma"),
+          import("@/lib/storage/note-storage"),
+        ]);
+        const docs = await prisma.noteDocument.findMany({
+          where: { userId: user.id },
+          select: { storageProvider: true, storageKey: true },
+        });
+        if (docs.length > 0) {
+          await Promise.allSettled(
+            docs.map((doc) =>
+              deletePrivateNoteFile({
+                storageProvider: doc.storageProvider,
+                storageKey: doc.storageKey,
+              })
+            )
+          );
+        }
+      },
     },
   },
   disabledPaths: [
@@ -93,7 +114,8 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    useSecureCookies: authBaseUrl.startsWith("https://"),
+    useSecureCookies:
+      authBaseUrl.startsWith("https://") || process.env.VERCEL === "1",
     defaultCookieAttributes: {
       httpOnly: true,
       sameSite: "lax",

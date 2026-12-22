@@ -72,3 +72,28 @@ export type Event = Prisma.EventModel
  * 
  */
 export type QuickTask = Prisma.QuickTaskModel
+/**
+ * Model NoteDocument
+ * 
+ */
+export type NoteDocument = Prisma.NoteDocumentModel
+/**
+ * Model NoteChunk
+ * 
+ */
+export type NoteChunk = Prisma.NoteChunkModel
+/**
+ * Model NoteGeneration
+ * 
+ */
+export type NoteGeneration = Prisma.NoteGenerationModel
+/**
+ * Model Flashcard
+ * 
+ */
+export type Flashcard = Prisma.FlashcardModel
+/**
+ * Model PracticeAttempt
+ * 
+ */
+export type PracticeAttempt = Prisma.PracticeAttemptModel

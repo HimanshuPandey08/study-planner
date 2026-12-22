@@ -58,6 +58,46 @@ enum QuickTaskStatus {
   COMPLETED
 }
 
+enum NoteFileType {
+  PDF
+  DOCX
+  TXT
+}
+
+enum NoteProcessingStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum NoteGenerationType {
+  SUMMARY
+  REVISION
+  FLASHCARDS
+  QUESTIONS
+}
+
+enum NoteGenerationStatus {
+  GENERATING
+  READY
+  FAILED
+  RATE_LIMITED
+}
+
+enum FlashcardDifficulty {
+  EASY
+  MEDIUM
+  HARD
+  MIXED
+}
+
+enum FlashcardReviewStatus {
+  UNREVIEWED
+  KNOWN
+  NEEDS_REVISION
+}
+
 model User {
   id              String          @id
   name            String
@@ -75,8 +115,11 @@ model User {
   settings        UserSettings?
   dailyActivities DailyActivity[]
   restDays        RestDay[]
-  events          Event[]
-  quickTasks      QuickTask[]
+  events           Event[]
+  quickTasks       QuickTask[]
+  noteDocuments    NoteDocument[]
+  noteGenerations  NoteGeneration[]
+  practiceAttempts PracticeAttempt[]
 
   @@map("user")
 }
@@ -138,8 +181,9 @@ model Subject {
   icon        String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  tasks       Task[]
-  events      Event[]
+  tasks         Task[]
+  events        Event[]
+  noteDocuments NoteDocument[]
 
   @@unique([userId, name])
   @@index([userId, createdAt])
@@ -255,4 +299,110 @@ model QuickTask {
   @@index([userId])
   @@index([userId, status, dueDate])
   @@index([userId, category])
+}
+
+model NoteDocument {
+  id               String               @id @default(cuid())
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId        String?
+  subject          Subject?             @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  title            String
+  originalFileName String
+  fileType         NoteFileType
+  mimeType         String
+  fileSize         Int
+  storageProvider  String
+  storageKey       String               @unique
+  pageCount        Int?
+  wordCount        Int?
+  charCount        Int?
+  chunkCount       Int                  @default(0)
+  processingStatus NoteProcessingStatus @default(UPLOADING)
+  processingError  String?
+  isScannedPdf     Boolean              @default(false)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  chunks           NoteChunk[]
+  generations      NoteGeneration[]
+
+  @@index([userId, createdAt])
+  @@index([userId, subjectId])
+  @@index([userId, processingStatus])
+}
+
+model NoteChunk {
+  id         String       @id @default(cuid())
+  documentId String
+  document   NoteDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  content    String       @db.Text
+  charCount  Int
+  pageStart  Int?
+  pageEnd    Int?
+  createdAt  DateTime     @default(now())
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId, chunkIndex])
+}
+
+model NoteGeneration {
+  id                String               @id @default(cuid())
+  userId            String
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentId        String
+  document          NoteDocument         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  type              NoteGenerationType
+  title             String
+  status            NoteGenerationStatus @default(GENERATING)
+  settings          Json?
+  generatedContent  Json?
+  editedContent     Json?
+  sourceReferences  Json?
+  model             String
+  inputTokens       Int?
+  outputTokens      Int?
+  providerRequestId String?
+  errorMessage      String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  flashcards        Flashcard[]
+  attempts          PracticeAttempt[]
+
+  @@index([userId, createdAt])
+  @@index([documentId, type])
+  @@index([userId, type, status])
+}
+
+model Flashcard {
+  id           String                @id @default(cuid())
+  generationId String
+  generation   NoteGeneration        @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  cardIndex    Int                   @default(0)
+  front        String                @db.Text
+  back         String                @db.Text
+  difficulty   FlashcardDifficulty   @default(MEDIUM)
+  sourcePage   Int?
+  reviewStatus FlashcardReviewStatus @default(UNREVIEWED)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+
+  @@index([generationId, cardIndex])
+  @@index([generationId, reviewStatus])
+}
+
+model PracticeAttempt {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generationId   String
+  generation     NoteGeneration @relation(fields: [generationId], references: [id], onDelete: Cascade)
+  score          Int
+  totalQuestions Int
+  accuracy       Int
+  answers        Json
+  completedAt    DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+
+  @@index([userId, generationId, completedAt])
 }

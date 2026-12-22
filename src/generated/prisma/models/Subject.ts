@@ -209,6 +209,7 @@ export type SubjectWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   tasks?: Prisma.TaskListRelationFilter
   events?: Prisma.EventListRelationFilter
+  noteDocuments?: Prisma.NoteDocumentListRelationFilter
 }
 
 export type SubjectOrderByWithRelationInput = {
@@ -223,6 +224,7 @@ export type SubjectOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
   events?: Prisma.EventOrderByRelationAggregateInput
+  noteDocuments?: Prisma.NoteDocumentOrderByRelationAggregateInput
 }
 
 export type SubjectWhereUniqueInput = Prisma.AtLeast<{
@@ -241,6 +243,7 @@ export type SubjectWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   tasks?: Prisma.TaskListRelationFilter
   events?: Prisma.EventListRelationFilter
+  noteDocuments?: Prisma.NoteDocumentListRelationFilter
 }, "id" | "userId_name">
 
 export type SubjectOrderByWithAggregationInput = {
@@ -282,6 +285,7 @@ export type SubjectCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutSubjectsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutSubjectInput
   events?: Prisma.EventCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateInput = {
@@ -295,6 +299,7 @@ export type SubjectUncheckedCreateInput = {
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutSubjectInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUpdateInput = {
@@ -308,6 +313,7 @@ export type SubjectUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutSubjectsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutSubjectNestedInput
   events?: Prisma.EventUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateInput = {
@@ -321,6 +327,7 @@ export type SubjectUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutSubjectNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateManyInput = {
@@ -482,6 +489,22 @@ export type SubjectUpdateOneWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectUpdateToOneWithWhereWithoutEventsInput, Prisma.SubjectUpdateWithoutEventsInput>, Prisma.SubjectUncheckedUpdateWithoutEventsInput>
 }
 
+export type SubjectCreateNestedOneWithoutNoteDocumentsInput = {
+  create?: Prisma.XOR<Prisma.SubjectCreateWithoutNoteDocumentsInput, Prisma.SubjectUncheckedCreateWithoutNoteDocumentsInput>
+  connectOrCreate?: Prisma.SubjectCreateOrConnectWithoutNoteDocumentsInput
+  connect?: Prisma.SubjectWhereUniqueInput
+}
+
+export type SubjectUpdateOneWithoutNoteDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectCreateWithoutNoteDocumentsInput, Prisma.SubjectUncheckedCreateWithoutNoteDocumentsInput>
+  connectOrCreate?: Prisma.SubjectCreateOrConnectWithoutNoteDocumentsInput
+  upsert?: Prisma.SubjectUpsertWithoutNoteDocumentsInput
+  disconnect?: Prisma.SubjectWhereInput | boolean
+  delete?: Prisma.SubjectWhereInput | boolean
+  connect?: Prisma.SubjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectUpdateToOneWithWhereWithoutNoteDocumentsInput, Prisma.SubjectUpdateWithoutNoteDocumentsInput>, Prisma.SubjectUncheckedUpdateWithoutNoteDocumentsInput>
+}
+
 export type SubjectCreateWithoutUserInput = {
   id?: string
   name: string
@@ -492,6 +515,7 @@ export type SubjectCreateWithoutUserInput = {
   updatedAt?: Date | string
   tasks?: Prisma.TaskCreateNestedManyWithoutSubjectInput
   events?: Prisma.EventCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutUserInput = {
@@ -504,6 +528,7 @@ export type SubjectUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutSubjectInput
   events?: Prisma.EventUncheckedCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutUserInput = {
@@ -556,6 +581,7 @@ export type SubjectCreateWithoutTasksInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSubjectsInput
   events?: Prisma.EventCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutTasksInput = {
@@ -568,6 +594,7 @@ export type SubjectUncheckedCreateWithoutTasksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   events?: Prisma.EventUncheckedCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutTasksInput = {
@@ -596,6 +623,7 @@ export type SubjectUpdateWithoutTasksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSubjectsNestedInput
   events?: Prisma.EventUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutTasksInput = {
@@ -608,6 +636,7 @@ export type SubjectUncheckedUpdateWithoutTasksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   events?: Prisma.EventUncheckedUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateWithoutEventsInput = {
@@ -620,6 +649,7 @@ export type SubjectCreateWithoutEventsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSubjectsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutEventsInput = {
@@ -632,6 +662,7 @@ export type SubjectUncheckedCreateWithoutEventsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutSubjectInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutEventsInput = {
@@ -660,6 +691,7 @@ export type SubjectUpdateWithoutEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSubjectsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutEventsInput = {
@@ -672,6 +704,75 @@ export type SubjectUncheckedUpdateWithoutEventsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type SubjectCreateWithoutNoteDocumentsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  color: string
+  icon?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSubjectsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutSubjectInput
+  events?: Prisma.EventCreateNestedManyWithoutSubjectInput
+}
+
+export type SubjectUncheckedCreateWithoutNoteDocumentsInput = {
+  id?: string
+  userId: string
+  name: string
+  description?: string | null
+  color: string
+  icon?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutSubjectInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type SubjectCreateOrConnectWithoutNoteDocumentsInput = {
+  where: Prisma.SubjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectCreateWithoutNoteDocumentsInput, Prisma.SubjectUncheckedCreateWithoutNoteDocumentsInput>
+}
+
+export type SubjectUpsertWithoutNoteDocumentsInput = {
+  update: Prisma.XOR<Prisma.SubjectUpdateWithoutNoteDocumentsInput, Prisma.SubjectUncheckedUpdateWithoutNoteDocumentsInput>
+  create: Prisma.XOR<Prisma.SubjectCreateWithoutNoteDocumentsInput, Prisma.SubjectUncheckedCreateWithoutNoteDocumentsInput>
+  where?: Prisma.SubjectWhereInput
+}
+
+export type SubjectUpdateToOneWithWhereWithoutNoteDocumentsInput = {
+  where?: Prisma.SubjectWhereInput
+  data: Prisma.XOR<Prisma.SubjectUpdateWithoutNoteDocumentsInput, Prisma.SubjectUncheckedUpdateWithoutNoteDocumentsInput>
+}
+
+export type SubjectUpdateWithoutNoteDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSubjectsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutSubjectNestedInput
+  events?: Prisma.EventUpdateManyWithoutSubjectNestedInput
+}
+
+export type SubjectUncheckedUpdateWithoutNoteDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutSubjectNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateManyUserInput = {
@@ -694,6 +795,7 @@ export type SubjectUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUpdateManyWithoutSubjectNestedInput
   events?: Prisma.EventUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutUserInput = {
@@ -706,6 +808,7 @@ export type SubjectUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutSubjectNestedInput
   events?: Prisma.EventUncheckedUpdateManyWithoutSubjectNestedInput
+  noteDocuments?: Prisma.NoteDocumentUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateManyWithoutUserInput = {
@@ -726,11 +829,13 @@ export type SubjectUncheckedUpdateManyWithoutUserInput = {
 export type SubjectCountOutputType = {
   tasks: number
   events: number
+  noteDocuments: number
 }
 
 export type SubjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tasks?: boolean | SubjectCountOutputTypeCountTasksArgs
   events?: boolean | SubjectCountOutputTypeCountEventsArgs
+  noteDocuments?: boolean | SubjectCountOutputTypeCountNoteDocumentsArgs
 }
 
 /**
@@ -757,6 +862,13 @@ export type SubjectCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.EventWhereInput
 }
 
+/**
+ * SubjectCountOutputType without action
+ */
+export type SubjectCountOutputTypeCountNoteDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NoteDocumentWhereInput
+}
+
 
 export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -770,6 +882,7 @@ export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.Subject$tasksArgs<ExtArgs>
   events?: boolean | Prisma.Subject$eventsArgs<ExtArgs>
+  noteDocuments?: boolean | Prisma.Subject$noteDocumentsArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subject"]>
 
@@ -813,6 +926,7 @@ export type SubjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tasks?: boolean | Prisma.Subject$tasksArgs<ExtArgs>
   events?: boolean | Prisma.Subject$eventsArgs<ExtArgs>
+  noteDocuments?: boolean | Prisma.Subject$noteDocumentsArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -828,6 +942,7 @@ export type $SubjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     user: Prisma.$UserPayload<ExtArgs>
     tasks: Prisma.$TaskPayload<ExtArgs>[]
     events: Prisma.$EventPayload<ExtArgs>[]
+    noteDocuments: Prisma.$NoteDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1235,6 +1350,7 @@ export interface Prisma__SubjectClient<T, Null = never, ExtArgs extends runtime.
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tasks<T extends Prisma.Subject$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.Subject$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  noteDocuments<T extends Prisma.Subject$noteDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$noteDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NoteDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1718,6 +1834,30 @@ export type Subject$eventsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.EventScalarFieldEnum | Prisma.EventScalarFieldEnum[]
+}
+
+/**
+ * Subject.noteDocuments
+ */
+export type Subject$noteDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NoteDocument
+   */
+  select?: Prisma.NoteDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NoteDocument
+   */
+  omit?: Prisma.NoteDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NoteDocumentInclude<ExtArgs> | null
+  where?: Prisma.NoteDocumentWhereInput
+  orderBy?: Prisma.NoteDocumentOrderByWithRelationInput | Prisma.NoteDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.NoteDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NoteDocumentScalarFieldEnum | Prisma.NoteDocumentScalarFieldEnum[]
 }
 
 /**

@@ -82,3 +82,61 @@ export const QuickTaskStatus = {
 } as const
 
 export type QuickTaskStatus = (typeof QuickTaskStatus)[keyof typeof QuickTaskStatus]
+
+
+export const NoteFileType = {
+  PDF: 'PDF',
+  DOCX: 'DOCX',
+  TXT: 'TXT'
+} as const
+
+export type NoteFileType = (typeof NoteFileType)[keyof typeof NoteFileType]
+
+
+export const NoteProcessingStatus = {
+  UPLOADING: 'UPLOADING',
+  PROCESSING: 'PROCESSING',
+  READY: 'READY',
+  FAILED: 'FAILED'
+} as const
+
+export type NoteProcessingStatus = (typeof NoteProcessingStatus)[keyof typeof NoteProcessingStatus]
+
+
+export const NoteGenerationType = {
+  SUMMARY: 'SUMMARY',
+  REVISION: 'REVISION',
+  FLASHCARDS: 'FLASHCARDS',
+  QUESTIONS: 'QUESTIONS'
+} as const
+
+export type NoteGenerationType = (typeof NoteGenerationType)[keyof typeof NoteGenerationType]
+
+
+export const NoteGenerationStatus = {
+  GENERATING: 'GENERATING',
+  READY: 'READY',
+  FAILED: 'FAILED',
+  RATE_LIMITED: 'RATE_LIMITED'
+} as const
+
+export type NoteGenerationStatus = (typeof NoteGenerationStatus)[keyof typeof NoteGenerationStatus]
+
+
+export const FlashcardDifficulty = {
+  EASY: 'EASY',
+  MEDIUM: 'MEDIUM',
+  HARD: 'HARD',
+  MIXED: 'MIXED'
+} as const
+
+export type FlashcardDifficulty = (typeof FlashcardDifficulty)[keyof typeof FlashcardDifficulty]
+
+
+export const FlashcardReviewStatus = {
+  UNREVIEWED: 'UNREVIEWED',
+  KNOWN: 'KNOWN',
+  NEEDS_REVISION: 'NEEDS_REVISION'
+} as const
+
+export type FlashcardReviewStatus = (typeof FlashcardReviewStatus)[keyof typeof FlashcardReviewStatus]

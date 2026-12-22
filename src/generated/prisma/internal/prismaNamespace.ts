@@ -407,7 +407,12 @@ export const ModelName = {
   DailyActivity: 'DailyActivity',
   RestDay: 'RestDay',
   Event: 'Event',
-  QuickTask: 'QuickTask'
+  QuickTask: 'QuickTask',
+  NoteDocument: 'NoteDocument',
+  NoteChunk: 'NoteChunk',
+  NoteGeneration: 'NoteGeneration',
+  Flashcard: 'Flashcard',
+  PracticeAttempt: 'PracticeAttempt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +428,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "subject" | "task" | "userSettings" | "dailyActivity" | "restDay" | "event" | "quickTask"
+    modelProps: "user" | "session" | "account" | "verification" | "subject" | "task" | "userSettings" | "dailyActivity" | "restDay" | "event" | "quickTask" | "noteDocument" | "noteChunk" | "noteGeneration" | "flashcard" | "practiceAttempt"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1246,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NoteDocument: {
+      payload: Prisma.$NoteDocumentPayload<ExtArgs>
+      fields: Prisma.NoteDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoteDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoteDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.NoteDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoteDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.NoteDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.NoteDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.NoteDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NoteDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.NoteDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>
+        }
+        update: {
+          args: Prisma.NoteDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.NoteDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoteDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoteDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.NoteDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.NoteDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNoteDocument>
+        }
+        groupBy: {
+          args: Prisma.NoteDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoteDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    NoteChunk: {
+      payload: Prisma.$NoteChunkPayload<ExtArgs>
+      fields: Prisma.NoteChunkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoteChunkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoteChunkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        findFirst: {
+          args: Prisma.NoteChunkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoteChunkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        findMany: {
+          args: Prisma.NoteChunkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>[]
+        }
+        create: {
+          args: Prisma.NoteChunkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        createMany: {
+          args: Prisma.NoteChunkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NoteChunkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>[]
+        }
+        delete: {
+          args: Prisma.NoteChunkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        update: {
+          args: Prisma.NoteChunkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        deleteMany: {
+          args: Prisma.NoteChunkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoteChunkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoteChunkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>[]
+        }
+        upsert: {
+          args: Prisma.NoteChunkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteChunkPayload>
+        }
+        aggregate: {
+          args: Prisma.NoteChunkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNoteChunk>
+        }
+        groupBy: {
+          args: Prisma.NoteChunkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteChunkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoteChunkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteChunkCountAggregateOutputType> | number
+        }
+      }
+    }
+    NoteGeneration: {
+      payload: Prisma.$NoteGenerationPayload<ExtArgs>
+      fields: Prisma.NoteGenerationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoteGenerationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoteGenerationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>
+        }
+        findFirst: {
+          args: Prisma.NoteGenerationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoteGenerationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>
+        }
+        findMany: {
+          args: Prisma.NoteGenerationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>[]
+        }
+        create: {
+          args: Prisma.NoteGenerationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>
+        }
+        createMany: {
+          args: Prisma.NoteGenerationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NoteGenerationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>[]
+        }
+        delete: {
+          args: Prisma.NoteGenerationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>
+        }
+        update: {
+          args: Prisma.NoteGenerationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NoteGenerationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoteGenerationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoteGenerationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>[]
+        }
+        upsert: {
+          args: Prisma.NoteGenerationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoteGenerationPayload>
+        }
+        aggregate: {
+          args: Prisma.NoteGenerationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNoteGeneration>
+        }
+        groupBy: {
+          args: Prisma.NoteGenerationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteGenerationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoteGenerationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoteGenerationCountAggregateOutputType> | number
+        }
+      }
+    }
+    Flashcard: {
+      payload: Prisma.$FlashcardPayload<ExtArgs>
+      fields: Prisma.FlashcardFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FlashcardFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FlashcardFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>
+        }
+        findFirst: {
+          args: Prisma.FlashcardFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FlashcardFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>
+        }
+        findMany: {
+          args: Prisma.FlashcardFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>[]
+        }
+        create: {
+          args: Prisma.FlashcardCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>
+        }
+        createMany: {
+          args: Prisma.FlashcardCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FlashcardCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>[]
+        }
+        delete: {
+          args: Prisma.FlashcardDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>
+        }
+        update: {
+          args: Prisma.FlashcardUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>
+        }
+        deleteMany: {
+          args: Prisma.FlashcardDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FlashcardUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FlashcardUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>[]
+        }
+        upsert: {
+          args: Prisma.FlashcardUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FlashcardPayload>
+        }
+        aggregate: {
+          args: Prisma.FlashcardAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFlashcard>
+        }
+        groupBy: {
+          args: Prisma.FlashcardGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FlashcardGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FlashcardCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FlashcardCountAggregateOutputType> | number
+        }
+      }
+    }
+    PracticeAttempt: {
+      payload: Prisma.$PracticeAttemptPayload<ExtArgs>
+      fields: Prisma.PracticeAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PracticeAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PracticeAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.PracticeAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PracticeAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.PracticeAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.PracticeAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.PracticeAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PracticeAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.PracticeAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>
+        }
+        update: {
+          args: Prisma.PracticeAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.PracticeAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PracticeAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PracticeAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.PracticeAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PracticeAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.PracticeAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePracticeAttempt>
+        }
+        groupBy: {
+          args: Prisma.PracticeAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PracticeAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PracticeAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PracticeAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1454,12 +1829,120 @@ export const QuickTaskScalarFieldEnum = {
 export type QuickTaskScalarFieldEnum = (typeof QuickTaskScalarFieldEnum)[keyof typeof QuickTaskScalarFieldEnum]
 
 
+export const NoteDocumentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  subjectId: 'subjectId',
+  title: 'title',
+  originalFileName: 'originalFileName',
+  fileType: 'fileType',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  storageProvider: 'storageProvider',
+  storageKey: 'storageKey',
+  pageCount: 'pageCount',
+  wordCount: 'wordCount',
+  charCount: 'charCount',
+  chunkCount: 'chunkCount',
+  processingStatus: 'processingStatus',
+  processingError: 'processingError',
+  isScannedPdf: 'isScannedPdf',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteDocumentScalarFieldEnum = (typeof NoteDocumentScalarFieldEnum)[keyof typeof NoteDocumentScalarFieldEnum]
+
+
+export const NoteChunkScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  charCount: 'charCount',
+  pageStart: 'pageStart',
+  pageEnd: 'pageEnd',
+  createdAt: 'createdAt'
+} as const
+
+export type NoteChunkScalarFieldEnum = (typeof NoteChunkScalarFieldEnum)[keyof typeof NoteChunkScalarFieldEnum]
+
+
+export const NoteGenerationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  documentId: 'documentId',
+  type: 'type',
+  title: 'title',
+  status: 'status',
+  settings: 'settings',
+  generatedContent: 'generatedContent',
+  editedContent: 'editedContent',
+  sourceReferences: 'sourceReferences',
+  model: 'model',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  providerRequestId: 'providerRequestId',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteGenerationScalarFieldEnum = (typeof NoteGenerationScalarFieldEnum)[keyof typeof NoteGenerationScalarFieldEnum]
+
+
+export const FlashcardScalarFieldEnum = {
+  id: 'id',
+  generationId: 'generationId',
+  cardIndex: 'cardIndex',
+  front: 'front',
+  back: 'back',
+  difficulty: 'difficulty',
+  sourcePage: 'sourcePage',
+  reviewStatus: 'reviewStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FlashcardScalarFieldEnum = (typeof FlashcardScalarFieldEnum)[keyof typeof FlashcardScalarFieldEnum]
+
+
+export const PracticeAttemptScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  generationId: 'generationId',
+  score: 'score',
+  totalQuestions: 'totalQuestions',
+  accuracy: 'accuracy',
+  answers: 'answers',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PracticeAttemptScalarFieldEnum = (typeof PracticeAttemptScalarFieldEnum)[keyof typeof PracticeAttemptScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -1476,6 +1959,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1642,6 +2134,104 @@ export type EnumQuickTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'QuickTaskStatus[]'
  */
 export type ListEnumQuickTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QuickTaskStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteFileType'
+ */
+export type EnumNoteFileTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteFileType'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteFileType[]'
+ */
+export type ListEnumNoteFileTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteFileType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteProcessingStatus'
+ */
+export type EnumNoteProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteProcessingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteProcessingStatus[]'
+ */
+export type ListEnumNoteProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteProcessingStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteGenerationType'
+ */
+export type EnumNoteGenerationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteGenerationType'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteGenerationType[]'
+ */
+export type ListEnumNoteGenerationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteGenerationType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteGenerationStatus'
+ */
+export type EnumNoteGenerationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteGenerationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'NoteGenerationStatus[]'
+ */
+export type ListEnumNoteGenerationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NoteGenerationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'FlashcardDifficulty'
+ */
+export type EnumFlashcardDifficultyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FlashcardDifficulty'>
+    
+
+
+/**
+ * Reference to a field of type 'FlashcardDifficulty[]'
+ */
+export type ListEnumFlashcardDifficultyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FlashcardDifficulty[]'>
+    
+
+
+/**
+ * Reference to a field of type 'FlashcardReviewStatus'
+ */
+export type EnumFlashcardReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FlashcardReviewStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FlashcardReviewStatus[]'
+ */
+export type ListEnumFlashcardReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FlashcardReviewStatus[]'>
     
 
 
@@ -1820,6 +2410,11 @@ export type GlobalOmitConfig = {
   restDay?: Prisma.RestDayOmit
   event?: Prisma.EventOmit
   quickTask?: Prisma.QuickTaskOmit
+  noteDocument?: Prisma.NoteDocumentOmit
+  noteChunk?: Prisma.NoteChunkOmit
+  noteGeneration?: Prisma.NoteGenerationOmit
+  flashcard?: Prisma.FlashcardOmit
+  practiceAttempt?: Prisma.PracticeAttemptOmit
 }
 
 /* Types for Logging */

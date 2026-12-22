@@ -61,7 +61,12 @@ export const ModelName = {
   DailyActivity: 'DailyActivity',
   RestDay: 'RestDay',
   Event: 'Event',
-  QuickTask: 'QuickTask'
+  QuickTask: 'QuickTask',
+  NoteDocument: 'NoteDocument',
+  NoteChunk: 'NoteChunk',
+  NoteGeneration: 'NoteGeneration',
+  Flashcard: 'Flashcard',
+  PracticeAttempt: 'PracticeAttempt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -254,12 +259,120 @@ export const QuickTaskScalarFieldEnum = {
 export type QuickTaskScalarFieldEnum = (typeof QuickTaskScalarFieldEnum)[keyof typeof QuickTaskScalarFieldEnum]
 
 
+export const NoteDocumentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  subjectId: 'subjectId',
+  title: 'title',
+  originalFileName: 'originalFileName',
+  fileType: 'fileType',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  storageProvider: 'storageProvider',
+  storageKey: 'storageKey',
+  pageCount: 'pageCount',
+  wordCount: 'wordCount',
+  charCount: 'charCount',
+  chunkCount: 'chunkCount',
+  processingStatus: 'processingStatus',
+  processingError: 'processingError',
+  isScannedPdf: 'isScannedPdf',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteDocumentScalarFieldEnum = (typeof NoteDocumentScalarFieldEnum)[keyof typeof NoteDocumentScalarFieldEnum]
+
+
+export const NoteChunkScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  charCount: 'charCount',
+  pageStart: 'pageStart',
+  pageEnd: 'pageEnd',
+  createdAt: 'createdAt'
+} as const
+
+export type NoteChunkScalarFieldEnum = (typeof NoteChunkScalarFieldEnum)[keyof typeof NoteChunkScalarFieldEnum]
+
+
+export const NoteGenerationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  documentId: 'documentId',
+  type: 'type',
+  title: 'title',
+  status: 'status',
+  settings: 'settings',
+  generatedContent: 'generatedContent',
+  editedContent: 'editedContent',
+  sourceReferences: 'sourceReferences',
+  model: 'model',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  providerRequestId: 'providerRequestId',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type NoteGenerationScalarFieldEnum = (typeof NoteGenerationScalarFieldEnum)[keyof typeof NoteGenerationScalarFieldEnum]
+
+
+export const FlashcardScalarFieldEnum = {
+  id: 'id',
+  generationId: 'generationId',
+  cardIndex: 'cardIndex',
+  front: 'front',
+  back: 'back',
+  difficulty: 'difficulty',
+  sourcePage: 'sourcePage',
+  reviewStatus: 'reviewStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FlashcardScalarFieldEnum = (typeof FlashcardScalarFieldEnum)[keyof typeof FlashcardScalarFieldEnum]
+
+
+export const PracticeAttemptScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  generationId: 'generationId',
+  score: 'score',
+  totalQuestions: 'totalQuestions',
+  accuracy: 'accuracy',
+  answers: 'answers',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PracticeAttemptScalarFieldEnum = (typeof PracticeAttemptScalarFieldEnum)[keyof typeof PracticeAttemptScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -276,4 +389,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

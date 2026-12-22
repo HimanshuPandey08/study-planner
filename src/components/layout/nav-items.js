@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  Sparkles,
 } from "lucide-react";
 
 export const NAV_ITEMS = [
@@ -31,6 +32,12 @@ export const NAV_ITEMS = [
     label: "Quick Tasks",
     title: "Quick Tasks",
     icon: ListChecks,
+  },
+  {
+    href: "/notes",
+    label: "AI Notes",
+    title: "AI Notes Studio",
+    icon: Sparkles,
   },
   {
     href: "/analytics",
